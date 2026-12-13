@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1A19">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reflection">
+<script src="/pwa.js" defer></script>
+<link rel="stylesheet" href="/ui.css">
+<title>Reflection guide</title>
+<style>
+/* Layout: one narrow column of plain sections; reads well on a phone and prints on one or two pages. */
+:root {
+  --bg: #0E1A19; --panel: rgba(228,235,226,0.08); --line: rgba(228,235,226,0.2); --fg: #E4EBE2; --mute: #93A6A1; --accent: #FFB48A;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); line-height: 1.55; padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+main { width: min(100%, 34rem); margin: 0 auto; display: grid; gap: 2rem; }
+.brand { display: flex; align-items: center; gap: 0.75rem; }
+.mark { width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 2px solid currentColor; position: relative; flex: none; }
+.mark::after { content: ""; position: absolute; inset: 22% 50% 22% 22%; border-radius: 99px 0 0 99px; background: currentColor; opacity: 0.9; }
+.brand b { font-size: 1.125rem; }
+h1 { margin: 0; font-size: clamp(1.9rem, 7vw, 2.5rem); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { margin: 0 0 0.75rem; font-size: 1.25rem; letter-spacing: -0.01em; }
+p { margin: 0 0 0.75rem; }
+.mute, .lede { color: var(--mute); }
+section { min-width: 0; }
+ol, ul { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.625rem; }
+.steps { list-style: none; padding: 0; counter-reset: s; gap: 1rem; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.steps li::before { content: counter(s); width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; border: 1px solid var(--accent); color: var(--accent); }
+code, .addr { font-family: var(--mono); overflow-wrap: anywhere; }
+.addr { display: block; padding: 0.625rem 0.875rem; border: 1px solid var(--line); border-radius: 0.75rem; background: var(--panel); margin: 0.5rem 0; }
+dl { margin: 0; display: grid; gap: 0.75rem; }
+dt { font-weight: 600; }
+dd { margin: 0; color: var(--mute); }
+.box { padding: 1rem 1.125rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); }
+.box h2 { margin-bottom: 0.5rem; }
+a { color: var(--accent); }
+.cta { display: inline-block; padding: 0.875rem 1.25rem; border-radius: 1rem; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); font-weight: 700; text-decoration: none; }
+
+@media print {
+  :root { --bg: #fff; --panel: #fff; --line: #bbb; --fg: #000; --mute: #333; --accent: #000; color-scheme: light; }
+  body { padding: 0; }
+  main { width: 100%; gap: 1.25rem; }
+  .cta { border: 1px solid #000; background: #fff; color: #000; }
+  section, .box { break-inside: avoid; }
+  body { background: #fff; } h1 { -webkit-text-fill-color: #000; background: none; } .box { background: #fff; box-shadow: none; }
+}
+.mark { border-radius: 0; }
+
+body { background: radial-gradient(60% 45% at 12% -8%, rgba(255,180,138,0.16), transparent 62%), radial-gradient(50% 40% at 105% 8%, rgba(143,180,208,0.13), transparent 62%), radial-gradient(70% 50% at 55% 112%, rgba(255,160,110,0.10), transparent 62%), #0E1A19; background-attachment: fixed; font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+h1 { font-size: clamp(2rem, 8vw, 2.75rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; background: linear-gradient(180deg, #fff 35%, #FFD6BC); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+h2 { font-family: inherit; font-weight: 700; letter-spacing: -0.02em; }
+.box, .opt, .tile, input[type="text"], input[type="password"], textarea { background: linear-gradient(145deg, rgba(228,235,226,0.15), rgba(228,235,226,0.05)); border: 1px solid rgba(228,235,226,0.2); box-shadow: inset 0 1px 0 rgba(228,235,226,0.45); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.box { border-radius: 1.5rem; } .addr { background: rgba(228,235,226,0.08); border-color: rgba(228,235,226,0.2); }
+.cta, .send, button[type="submit"] { background: linear-gradient(160deg, #FFD6BC, #FFB48A 55%, #F28F5E) !important; color: #2A1208 !important; border-color: rgba(228,235,226,0.7) !important; border-radius: 1.1rem !important; box-shadow: 0 10px 36px rgba(255,150,100,0.4); }
+.steps li::before { border-color: #FFB48A; box-shadow: 0 0 14px rgba(255,180,138,0.4); }
+
+/* Steam: arch logo, and keep grid children from stretching the page */
+.brand .mark { width: 1.15rem !important; height: 1.5rem !important; border: 0 !important; border-radius: 99px 99px 4px 4px !important; background: linear-gradient(160deg, #FFD6BC, #FFB48A 55%, #F28F5E) !important; box-shadow: inset 0 -5px 0 rgba(42,18,8,0.18); }
+.brand .mark::after { content: none !important; }
+main > *, .scroll { min-width: 0; max-width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><div class="mark" aria-hidden="true"></div><b>Reflection</b></div>
+    <h1>Your phone is the camera. Your TV is the mirror.</h1>
+    <p class="lede">See yourself on the big screen while you practise, and replay what you just did.</p>
+  </header>
+
+  <section aria-labelledby="setup">
+    <h2 id="setup">Set up in under a minute</h2>
+    <ol class="steps">
+      <li><div>On the TV, open the Reflection page. The person who gave you this guide will tell you the real address.
+        <span class="addr">YOUR-APP.onrender.com/tv.html</span></div></li>
+      <li><div>Point your phone camera at the QR code on the TV. You can also open the phone page and type the 6-character code. Tap <b>Front camera</b> or <b>Rear camera</b> and allow the camera.</div></li>
+      <li><div>Your mirror appears on the TV. Put the phone on a stand or lean it against something steady.</div></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="practice">
+    <h2 id="practice">Using it for practice</h2>
+    <dl>
+      <div><dt>Mirror on TV</dt><dd>Flips the picture like a real mirror. Turn it off to see yourself as other people see you.</dd></div>
+      <div><dt>Guide lines</dt><dd>A centre line and a grid on the TV, to check posture and symmetry.</dd></div>
+      <div><dt>Replay mode</dt><dd>Lets the TV keep the last few seconds in its memory so it can replay them. Off until you turn it on.</dd></div>
+      <div><dt>Replay last ~10 s</dt><dd>Plays your last 8 to 15 seconds on the TV, then goes back to live.</dd></div>
+      <div><dt>Speed</dt><dd>Replay at normal speed, half speed or quarter speed.</dd></div>
+      <div><dt>Auto replay</dt><dd>Do your set, then hold still for 2 seconds. The TV replays it by itself, so you never need to touch the phone. Keep the phone steady on a stand.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="fix">
+    <h2 id="fix">If something goes wrong</h2>
+    <ul>
+      <li><b>The camera is blocked.</b> Open your browser settings for the site, allow the camera, and reload the page.</li>
+      <li><b>The code does not work.</b> The TV shows a new code after every session. Scan the new one.</li>
+      <li><b>The picture is blurry at first.</b> It sharpens by itself within a few seconds.</li>
+      <li><b>The camera paused.</b> Phones pause the camera when the screen locks. Tap <b>Resume camera</b>.</li>
+      <li><b>The phone and TV cannot connect.</b> Being on the same Wi-Fi helps. If it still fails, tell the person running the pilot.</li>
+      <li><b>Auto replay fires too often, or never.</b> Try Sensitivity, or use Calibrate.</li>
+    </ul>
+  </section>
+
+  <section class="box" aria-labelledby="privacy">
+    <h2 id="privacy">Your privacy</h2>
+    <ul>
+      <li>The camera starts only when you tap.</li>
+      <li>The microphone is never used.</li>
+      <li>Nothing is saved or uploaded.</li>
+      <li>Replay mode keeps only the last few seconds in the TV's memory, and erases them when you turn it off or disconnect.</li>
+      <li>You can disconnect at any time, from the phone or from the TV.</li>
+    </ul>
+  </section>
+
+  <p><a class="cta" href="/feedback.html">Tell us what you think (2 minutes)</a></p>
+</main>
+</body>
+</html>

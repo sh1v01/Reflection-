@@ -1,0 +1,71 @@
+/* Reflection design system: Steam.
+   Your mirror behaves like a bathroom mirror. Hold still and the glass fogs; the replay wipes it clear. The whole look comes from that:
+   a wet-slate ground, oyster fog, and one warm light. Each colour has one meaning:
+   apricot = the main action and your mark, sea glass = live, pewter blue = replay, pale gold = moving. */
+
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; font-style: normal; font-display: swap; src: url("/fonts/bricolage-800.woff2") format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 600; font-style: normal; font-display: swap; src: url("/fonts/bricolage-600.woff2") format("woff2"); }
+
+:root {
+  --night: #0E1A19;
+  --frost: #E4EBE2;
+  --mute: #93A6A1;
+  --ice: #FFB48A;      /* apricot steam: kept the old token name so every page picks it up */
+  --live: #8FE3C4;     /* sea glass */
+  --replay: #8FB4D0;   /* pewter blue */
+  --warm: #FFD9A0;     /* pale gold */
+  --ink: #2A1208;
+  --glass: linear-gradient(145deg, rgba(228, 235, 226, 0.12), rgba(228, 235, 226, 0.04));
+  --glass-solid: rgba(22, 36, 34, 0.9);
+  --glass-line: rgba(228, 235, 226, 0.18);
+  --glass-hi: rgba(228, 235, 226, 0.22);
+  --blur: blur(18px) saturate(120%);
+  --font-d: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: ui-sans-serif, system-ui, -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color-scheme: dark;
+}
+
+/* The room: a still, wet slate with warm light from one corner and cool from the other */
+.aurora { background:
+  radial-gradient(70% 50% at 88% -8%, rgba(255, 180, 138, 0.16), transparent 62%),
+  radial-gradient(60% 50% at 0% 112%, rgba(143, 180, 208, 0.13), transparent 62%),
+  var(--night); }
+
+h1, h2, .wordmark, .brand b { font-family: var(--font-d); }
+h1 { font-weight: 800; letter-spacing: -0.04em; }
+
+/* Panels: matte, tinted, with one fine edge line */
+.glass { position: relative; background: var(--glass); border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 12px 36px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--glass-solid); } }
+
+/* The wordmark: a small arch, like an arched mirror */
+.mark { width: 1.15rem; height: 1.5rem; flex: none; border: 0 !important; border-radius: 99px 99px 4px 4px !important;
+  background: linear-gradient(160deg, #FFD6BC, #FFB48A 55%, #F28F5E); box-shadow: inset 0 -5px 0 rgba(42, 18, 8, 0.18); }
+.mark::after { content: none !important; }
+.wordmark { font-weight: 800; font-size: 1.375rem; letter-spacing: -0.03em; line-height: 1; }
+
+/* The old frost corners are gone: the fog is the frame now. The element stays so nothing else has to change. */
+.marks { position: absolute; inset: 0; pointer-events: none; background: none !important; filter: none !important; }
+
+/* Fog layer: a canvas that Steam.fogLayer paints over a mirror */
+.fog { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit; z-index: 3; }
+
+
+/* One-tap install button / iPhone hint (see pwa.js) */
+[data-install] { margin: 0; }
+.install-btn { width: 100%; display: flex; align-items: center; gap: 0.9rem; text-align: left; padding: 0.95rem 1.2rem; border-radius: 99px; color: var(--frost); font: inherit; cursor: pointer;
+  background: var(--glass); border: 1px solid rgba(255, 180, 138, 0.55); box-shadow: inset 0 1px 0 var(--glass-hi), 0 10px 30px rgba(255, 150, 100, 0.14); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  transition: transform 0.4s var(--spring), border-color 0.3s; }
+.install-btn:hover, .install-btn:focus-visible { border-color: var(--ice); }
+.install-btn:active { transform: scale(0.98); }
+.install-btn b { display: block; font-family: var(--font-d); font-weight: 800; font-size: 1.125rem; letter-spacing: -0.02em; }
+.install-btn small { display: block; color: var(--mute); font-size: 0.8125rem; margin-top: 0.1rem; }
+.install-mark { flex: none; width: 1.15rem; height: 1.5rem; border-radius: 99px 99px 4px 4px; background: linear-gradient(160deg, #FFD6BC, #FFB48A 55%, #F28F5E); box-shadow: inset 0 -5px 0 rgba(42, 18, 8, 0.18); }
+.install-hint { margin: 0; padding: 0.85rem 1.1rem; border-radius: 1.2rem; border: 1px solid var(--glass-line); background: var(--glass); color: var(--mute); font-size: 0.9375rem; line-height: 1.45; }
+.install-hint b { color: var(--frost); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }

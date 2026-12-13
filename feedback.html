@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1A19">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reflection">
+<script src="/pwa.js" defer></script>
+<link rel="stylesheet" href="/ui.css">
+<title>Reflection feedback</title>
+<style>
+/* Layout: one narrow column, one question per block, a single submit button. */
+:root {
+  --bg: #0E1A19; --panel: rgba(228,235,226,0.08); --line: rgba(228,235,226,0.2); --fg: #E4EBE2; --mute: #93A6A1; --accent: #FFB48A;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); padding: max(24px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
+button, input, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+main { width: min(100%, 30rem); margin: 0 auto; display: grid; gap: 1.5rem; }
+.brand { display: flex; align-items: center; gap: 0.75rem; }
+.mark { width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 2px solid var(--fg); position: relative; flex: none; }
+.mark::after { content: ""; position: absolute; inset: 22% 50% 22% 22%; border-radius: 99px 0 0 99px; background: var(--fg); opacity: 0.9; }
+.brand b { font-size: 1.125rem; }
+h1 { margin: 0; font-size: clamp(1.75rem, 7vw, 2.25rem); line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.lede { margin: 0; color: var(--mute); line-height: 1.55; }
+form { display: grid; gap: 1.5rem; }
+fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 0.625rem; min-width: 0; }
+legend, label.q { padding: 0; font-weight: 600; line-height: 1.4; margin-bottom: 0.25rem; }
+.opt { display: flex; align-items: center; gap: 0.75rem; min-height: 3.25rem; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); cursor: pointer; }
+.opt:has(input:checked) { border-color: var(--accent); }
+.opt:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.opt input { accent-color: var(--accent); width: 1.25rem; height: 1.25rem; margin: 0; flex: none; }
+input[type="text"], textarea { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); }
+textarea { min-height: 7rem; resize: vertical; line-height: 1.5; }
+.hint { margin: 0; color: var(--mute); font-size: 0.8125rem; line-height: 1.45; }
+.count { text-align: right; }
+.field-error { margin: 0; color: #eab6bc; font-size: 0.875rem; }
+.note { margin: 0; padding: 0.75rem 1rem; border-radius: 0.75rem; font-size: 0.9375rem; line-height: 1.45; }
+.note.err { border: 1px solid #673457; background: #3f1f4a; color: #eec5ca; }
+.send { min-height: 3.75rem; border-radius: 1rem; border: 1px solid var(--fg); background: var(--fg); color: var(--bg); font-weight: 700; font-size: 1.0625rem; cursor: pointer; }
+.send:disabled { opacity: 0.6; cursor: progress; }
+.thanks { display: grid; gap: 1rem; }
+a { color: var(--accent); }
+.mark { border-radius: 0; }
+
+body { background: radial-gradient(60% 45% at 12% -8%, rgba(255,180,138,0.16), transparent 62%), radial-gradient(50% 40% at 105% 8%, rgba(143,180,208,0.13), transparent 62%), radial-gradient(70% 50% at 55% 112%, rgba(255,160,110,0.10), transparent 62%), #0E1A19; background-attachment: fixed; font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
+h1 { font-size: clamp(2rem, 8vw, 2.75rem); font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; background: linear-gradient(180deg, #fff 35%, #FFD6BC); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+h2 { font-family: inherit; font-weight: 700; letter-spacing: -0.02em; }
+.box, .opt, .tile, input[type="text"], input[type="password"], textarea { background: linear-gradient(145deg, rgba(228,235,226,0.15), rgba(228,235,226,0.05)); border: 1px solid rgba(228,235,226,0.2); box-shadow: inset 0 1px 0 rgba(228,235,226,0.45); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.box { border-radius: 1.5rem; } .addr { background: rgba(228,235,226,0.08); border-color: rgba(228,235,226,0.2); }
+.cta, .send, button[type="submit"] { background: linear-gradient(160deg, #FFD6BC, #FFB48A 55%, #F28F5E) !important; color: #2A1208 !important; border-color: rgba(228,235,226,0.7) !important; border-radius: 1.1rem !important; box-shadow: 0 10px 36px rgba(255,150,100,0.4); }
+.steps li::before { border-color: #FFB48A; box-shadow: 0 0 14px rgba(255,180,138,0.4); }
+
+/* Steam: arch logo, and keep grid children from stretching the page */
+.brand .mark { width: 1.15rem !important; height: 1.5rem !important; border: 0 !important; border-radius: 99px 99px 4px 4px !important; background: linear-gradient(160deg, #FFD6BC, #FFB48A 55%, #F28F5E) !important; box-shadow: inset 0 -5px 0 rgba(42,18,8,0.18); }
+.brand .mark::after { content: none !important; }
+main > *, .scroll { min-width: 0; max-width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><div class="mark" aria-hidden="true"></div><b>Reflection</b></div>
+
+  <section id="formView" aria-labelledby="t">
+    <h1 id="t">Tell us what you think.</h1>
+    <p class="lede">Two minutes. Honest answers help more than kind ones.</p>
+    <form id="form" novalidate>
+      <fieldset id="fsDisappointed" aria-describedby="eDisappointed">
+        <legend>How would you feel if Reflection disappeared tomorrow?</legend>
+        <label class="opt"><input type="radio" name="disappointed" value="very"> Very disappointed</label>
+        <label class="opt"><input type="radio" name="disappointed" value="somewhat"> Somewhat disappointed</label>
+        <label class="opt"><input type="radio" name="disappointed" value="not"> Not disappointed</label>
+        <p class="field-error" id="eDisappointed" role="alert" hidden>Choose one answer.</p>
+      </fieldset>
+
+      <div style="display:grid;gap:0.5rem">
+        <label class="q" for="practise">What do you practise?</label>
+        <input type="text" id="practise" name="practise" maxlength="40" autocomplete="off" placeholder="Dance, gym, yoga, acting…">
+      </div>
+
+      <fieldset id="fsWeekly" aria-describedby="eWeekly">
+        <legend>Would you use it every week?</legend>
+        <label class="opt"><input type="radio" name="weekly" value="yes"> Yes</label>
+        <label class="opt"><input type="radio" name="weekly" value="maybe"> Maybe</label>
+        <label class="opt"><input type="radio" name="weekly" value="no"> No</label>
+        <p class="field-error" id="eWeekly" role="alert" hidden>Choose one answer.</p>
+      </fieldset>
+
+      <div style="display:grid;gap:0.5rem">
+        <label class="q" for="text">What worked well, and what was annoying?</label>
+        <textarea id="text" name="text" maxlength="1000" aria-describedby="count"></textarea>
+        <p class="hint count" id="count" aria-live="off">1000 characters left</p>
+      </div>
+
+      <div style="display:grid;gap:0.5rem">
+        <label class="q" for="contact">Phone or email, only if you are happy for us to follow up</label>
+        <input type="text" id="contact" name="contact" maxlength="120" autocomplete="off">
+        <p class="hint">Optional. Used only to contact you about this pilot.</p>
+      </div>
+
+      <p class="note err" id="sendError" role="alert" hidden></p>
+      <button class="send" id="send" type="submit">Send feedback</button>
+    </form>
+  </section>
+
+  <section id="thanksView" class="thanks" hidden aria-live="polite">
+    <h1 id="thanksTitle" tabindex="-1">Thank you.</h1>
+    <p class="lede">Your answers were sent. They shape what gets built next.</p>
+    <a href="/guide.html">Back to the guide</a>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const form = $('form'), send = $('send');
+  const val = (name) => { const el = form.querySelector('input[name="' + name + '"]:checked'); return el ? el.value : ''; };
+
+  $('text').addEventListener('input', () => { $('count').textContent = (1000 - $('text').value.length) + ' characters left'; });
+  form.addEventListener('change', (e) => { if (e.target.name === 'disappointed') $('eDisappointed').hidden = true; if (e.target.name === 'weekly') $('eWeekly').hidden = true; });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('sendError').hidden = true;
+    const disappointed = val('disappointed'), weekly = val('weekly');
+    $('eDisappointed').hidden = !!disappointed; $('eWeekly').hidden = !!weekly;
+    if (!disappointed) { form.querySelector('input[name="disappointed"]').focus(); return; }
+    if (!weekly) { form.querySelector('input[name="weekly"]').focus(); return; }
+
+    const body = { disappointed, weekly };
+    const practise = $('practise').value.trim(), text = $('text').value.trim(), contact = $('contact').value.trim();
+    if (practise) body.practise = practise;
+    if (text) body.text = text;
+    if (contact) body.contact = contact;
+
+    send.disabled = true; send.textContent = 'Sending…';
+    try {
+      const r = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.ok) {
+        $('formView').hidden = true; $('thanksView').hidden = false; $('thanksTitle').focus();
+        return;
+      }
+      $('sendError').textContent = r.status === 429
+        ? 'You have sent several answers in a short time. Wait a few minutes and try again. Your answers are still here.'
+        : 'Something in the form was not accepted. Check the two required questions and try again. Your answers are still here.';
+    } catch (err) {
+      $('sendError').textContent = 'Could not reach the server. Check your internet connection and press Send again. Your answers are still here.';
+    }
+    $('sendError').hidden = false;
+    send.disabled = false; send.textContent = 'Send feedback';
+  });
+})();
+</script>
+</body>
+</html>

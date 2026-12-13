@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1A19">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reflection">
+<script src="/pwa.js" defer></script>
+<title>Reflection Phone</title>
+<link rel="stylesheet" href="/ui.css">
+<style>
+/* Phone: ice glass. The self view is the hero, framed by glowing frost corners. Settings are small frosted chips; Replay is the one big light. */
+* { box-sizing: border-box; }
+html, body { min-height: 100%; margin: 0; }
+body { background-attachment: fixed; color: var(--frost); font-family: var(--font); -webkit-tap-highlight-color: transparent;
+  padding: max(20px, env(safe-area-inset-top)) 18px max(28px, env(safe-area-inset-bottom)); }
+button, input { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+main { width: min(100%, 30rem); margin: 0 auto; display: grid; gap: 1.25rem; }
+.brand { display: flex; align-items: center; gap: 0.625rem; }
+.brand b { font-weight: 700; font-size: 1.375rem; letter-spacing: -0.02em; line-height: 1; }
+.brand span { color: var(--mute); font-size: 0.8125rem; }
+h1 { margin: 0; font-weight: 800; font-size: clamp(2.5rem, 12.5vw, 3.5rem); line-height: 0.98; letter-spacing: -0.04em; text-wrap: balance;
+  background: linear-gradient(180deg, #fff 30%, #FFD6BC); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.lede { margin: 0; color: var(--mute); line-height: 1.5; }
+.step { display: grid; gap: 1.1rem; }
+label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
+
+/* Code entry: a frosted key */
+#codeInput { width: 100%; min-height: 4.5rem; padding: 0.25rem 1rem; border-radius: 1.25rem; text-align: center; text-transform: uppercase; color: var(--frost);
+  font-weight: 700; font-size: 2.25rem; letter-spacing: 0.28em; background: var(--glass); border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 12px 36px rgba(0, 4, 20, 0.4); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+#codeInput::placeholder { color: rgba(228,235,226, 0.3); }
+.paired { padding: 0.75rem 1.1rem; display: flex; justify-content: space-between; gap: 1rem; align-items: center; color: var(--mute); border-radius: 1.1rem;
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.paired b { font-weight: 700; font-size: 1.375rem; letter-spacing: 0.18em; color: var(--frost); }
+
+/* Buttons: glass, with one lit primary */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+.go, .tog, .disc { position: relative; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer;
+  transition: transform 0.5s var(--spring), background-color 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.45s var(--ease), opacity 0.3s; }
+.go:active, .tog:active, .disc:active { transform: scale(0.96); transition-duration: 0.09s; }
+.go { min-height: 4rem; border-radius: 1.25rem; font-weight: 600; font-size: 1.0625rem; display: grid; gap: 0.125rem; place-content: center; padding: 0.75rem; text-align: center;
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 8px 24px rgba(0, 4, 20, 0.35); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.go small, .tog small { color: var(--mute); font-weight: 400; font-size: 0.8125rem; transition: color 0.3s var(--ease); }
+.go.primary { background: linear-gradient(160deg, #FFD6BC, var(--ice) 55%, #F28F5E); color: var(--ink); border-color: rgba(228,235,226, 0.7); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em;
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255,180,138, 0.3), 0 10px 40px rgba(255,150,100, 0.45); }
+.go.primary small { color: rgba(42,18,8, 0.65); font-weight: 500; }
+.go[aria-pressed="true"] { border-color: rgba(255,180,138, 0.7); background: linear-gradient(145deg, rgba(255,180,138, 0.3), rgba(255,180,138, 0.08)); }
+.go[aria-pressed="true"] small { color: var(--ice); }
+.go:disabled { opacity: 0.55; }
+#stepStart .choices { grid-template-columns: 1fr; }
+#stepStart .go.primary { min-height: 5rem; }
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(228,235,226, 0.35); transform: scale(0); animation: ripple 0.7s var(--ease) forwards; }
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+.privacy { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; line-height: 1.45; }
+.privacy li { padding-left: 1.2rem; position: relative; }
+.privacy li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); }
+.note { margin: 0; padding: 0.8rem 1rem; font-size: 0.9375rem; line-height: 1.45; border-radius: 1.1rem; color: var(--frost);
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.note.err { border-color: rgba(255,150,120, 0.6); color: #FFD9C7; }
+
+/* Live */
+.selfview { position: relative; background: #000; aspect-ratio: 3 / 4; max-height: 52vh; width: 100%; justify-self: center; border-radius: 1.75rem; overflow: hidden;
+  border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 60px rgba(0, 4, 20, 0.6); transition: box-shadow 0.8s var(--ease); }
+#self { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+#self.rear { transform: none; }
+.selfview .marks { inset: 0.9rem; --s: 1.75rem; --w: 3px; }
+.badge { position: absolute; left: 1.4rem; top: 1.4rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.8rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 600;
+  background: rgba(6, 11, 23, 0.55); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--frost); }
+.badge .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); animation: pulse 1.8s ease-in-out infinite; }
+.badge.wait .dot { background: var(--warm); box-shadow: 0 0 10px var(--warm); }
+@keyframes pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+.selfview.burst::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--live); animation: burst 1.1s var(--ease) forwards; pointer-events: none; }
+@keyframes burst { from { opacity: 0.9; transform: scale(0.94); } to { opacity: 0; transform: scale(1.05); } }
+
+/* Auto replay coach: the room reacts to you. The frost corners change light. */
+.selfview.armed .marks { --m: var(--ice); }
+.selfview.moving .marks { --m: var(--warm); }
+.selfview.still .marks { --m: var(--live); }
+.selfview.armed { box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 70px rgba(255,180,138, 0.2); animation: breathe 3.4s ease-in-out infinite; }
+.selfview.moving { box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 70px rgba(255,217,160, 0.22); }
+.selfview.still { box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 70px rgba(143,227,196, 0.25); }
+@keyframes breathe { 50% { box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 90px rgba(255,180,138, 0.34); } }
+.coach { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 1.4rem; padding: 0.65rem 1rem; border-radius: 1.1rem; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; overflow: hidden;
+  background: rgba(6, 11, 23, 0.55); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.coach i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--live); box-shadow: 0 0 10px var(--live); }
+.selfview.still .coach i { animation: fill 2s linear forwards; }
+@keyframes fill { to { width: 100%; } }
+
+/* Settings chips: a small light shows the state */
+.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.tog { min-height: 3.5rem; border-radius: 1.1rem; font-size: 0.9375rem; font-weight: 600; padding: 0.4rem 2rem 0.4rem 1rem; text-align: left; display: grid; gap: 0.0625rem; align-content: center;
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.tog::after { content: ""; position: absolute; right: 0.9rem; top: 50%; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 50%; background: rgba(228,235,226, 0.2); transition: background-color 0.3s, box-shadow 0.3s; }
+.tog[aria-pressed="true"] { border-color: rgba(143,227,196, 0.5); }
+.tog[aria-pressed="true"]::after { background: var(--live); box-shadow: 0 0 12px var(--live); }
+.tog[aria-pressed="true"] small { color: var(--live); }
+
+/* Review: Replay is the one big light */
+#review { gap: 0.625rem; }
+#review #bReplay { grid-column: 1 / -1; min-height: 5.25rem; }
+#review .choices:first-of-type { grid-template-columns: 1fr; }
+#review .choices:first-of-type #bSpeed { min-height: 3.25rem; grid-template-columns: auto auto; justify-content: space-between; align-items: center; padding: 0.4rem 1.1rem; }
+#review #bCal { grid-column: 1 / -1; }
+#review .go:not(.primary) { min-height: 3.5rem; border-radius: 1.1rem; font-size: 0.9375rem; }
+#bReplay.is-replaying { background: linear-gradient(160deg, #DCEAF4, var(--replay) 55%, #6F9BBD); border-color: rgba(228,235,226, 0.7); box-shadow: inset 0 1px 0 #fff, 0 10px 40px rgba(143, 120, 255, 0.5); }
+.disc { min-height: 3.25rem; border-radius: 1.1rem; font-weight: 600; color: #ffc2cd; background: rgba(255, 120, 150, 0.08); border: 1px solid rgba(255,150,120, 0.35); }
+.sets { margin: 0; color: var(--mute); font-size: 0.9375rem; text-align: center; }
+.sets b { color: var(--frost); display: inline-block; min-width: 1ch; font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.sets b.bump { animation: bump 0.6s var(--spring); }
+@keyframes bump { 40% { transform: translateY(-5px) scale(1.3); color: var(--ice); } }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+#stepLive:not([hidden]) .selfview { animation: rise 0.7s var(--ease) both; }
+#review:not([hidden]) .choices, #review:not([hidden]) .note { animation: rise 0.5s var(--ease) both; }
+.note:not([hidden]) { animation: rise 0.4s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .go, .tog, .note, .paired, #codeInput { background: var(--glass-solid); } }
+.selfview { border-radius: 12rem 12rem 1.75rem 1.75rem; }
+.selfview .badge { left: 50%; top: 1.5rem; translate: -50% 0; }
+.selfview .coach { z-index: 4; } .selfview .badge { z-index: 4; }
+</style>
+</head>
+<body class="aurora">
+<main>
+  <div class="brand"><div class="mark" aria-hidden="true"></div><div><b>Reflection</b> <span>on your phone</span></div></div>
+
+  <section id="stepStart" class="step" aria-labelledby="t1">
+    <h1 id="t1">Your phone is the camera.</h1>
+    <p class="lede" id="lede">Scan the code on your TV, or type it here.</p>
+    <div id="codeEntry">
+      <label>TV code
+        <input id="codeInput" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC 123" aria-describedby="lede">
+      </label>
+    </div>
+    <div class="paired" id="paired" hidden><span>Pairing with TV</span><b id="pairedCode"></b></div>
+    <p class="note err" id="error" role="alert" hidden></p>
+    <p class="note info" id="info" hidden></p>
+    <div class="choices">
+      <button class="go primary" id="goFront" type="button">Front camera<small>Selfie view</small></button>
+      <button class="go" id="goRear" type="button">Rear camera<small>Sharper, wider</small></button>
+    </div>
+    <div data-install hidden></div>
+    <ul class="privacy">
+      <li>Video goes straight from this phone to your TV. Nothing is saved or uploaded. If you turn on Replay mode, the TV holds the last few seconds in memory only.</li>
+      <li>The microphone is never used.</li>
+      <li>You can disconnect at any time from here or from the TV.</li>
+    </ul>
+  </section>
+
+  <section id="stepLive" class="step" aria-labelledby="t2" hidden>
+    <h1 id="t2" class="lede" style="font-size:1rem;letter-spacing:0">Your TV is showing this camera.</h1>
+    <div class="selfview">
+      <video id="self" autoplay playsinline muted></video>
+      <canvas id="fogSelf" class="fog" aria-hidden="true"></canvas>
+      <i class="marks" aria-hidden="true"></i>
+      <span class="badge wait" id="badge"><span class="dot" aria-hidden="true"></span><span id="badgeText">Connecting…</span></span>
+      <div class="coach" id="coach" hidden><span id="coachText">Ready. Start your set.</span><i aria-hidden="true"></i></div>
+    </div>
+    <div class="controls">
+      <button class="tog" id="tSwitch" type="button">Switch camera<small id="whichCam">Front</small></button>
+      <button class="tog" id="tRes" type="button">Quality<small id="resText">720p</small></button>
+      <button class="tog" id="tMirror" type="button" aria-pressed="true">Mirror on TV<small id="mirrorText">On</small></button>
+      <button class="tog" id="tFill" type="button" aria-pressed="false">Fill the TV<small id="fillText">Off</small></button>
+      <button class="tog" id="tGuides" type="button" aria-pressed="false">Guide lines<small id="guidesText">Off</small></button>
+      <button class="tog" id="tBuffer" type="button" aria-pressed="false">Replay mode<small id="bufferText">Off</small></button>
+    </div>
+    <div class="step" id="review" hidden>
+      <p class="note info">The TV keeps only the last few seconds in its memory. Nothing is saved or uploaded, and it is erased when you turn this off or disconnect.</p>
+      <div class="choices">
+        <button class="go primary" id="bReplay" type="button">Replay last ~10 s<small>Plays on the TV</small></button>
+        <button class="go" id="bSpeed" type="button">Speed<small id="speedText">1×</small></button>
+      </div>
+      <div class="choices">
+        <button class="go" id="bAuto" type="button" aria-pressed="false">Auto replay<small id="autoText">Off</small></button>
+        <button class="go" id="bSens" type="button">Sensitivity<small id="sensText">Medium</small></button>
+      </div>
+      <div class="choices">
+        <button class="go" id="bCal" type="button">Calibrate<small id="calText">Teach it your room</small></button>
+      </div>
+      <p class="note info" id="autoNote" hidden>Do your set, then hold still for 2 seconds. The TV replays it by itself. Keep the phone steady on a stand.</p>
+    </div>
+    <p class="note info" id="liveNote" hidden></p>
+    <p class="sets" id="sets" hidden>Sets reviewed this session: <b id="setsN">0</b></p>
+    <button class="go" id="resume" type="button" hidden>Resume camera</button>
+    <button class="disc" id="disc" type="button">Disconnect</button>
+  </section>
+</main>
+
+<script src="/steam.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const QUALITY = [{ label: '720p', w: 1280, h: 720 }, { label: '1080p', w: 1920, h: 1080 }];
+  const rand = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, '');
+  const sid = rand();                       // new on every page load
+  let pid = rand();                         // stays the same if this tab is reloaded
+  try { pid = sessionStorage.getItem('rfl_pid') || pid; sessionStorage.setItem('rfl_pid', pid); } catch (e) {}
+  const S = { code: '', stream: null, pc: null, es: null, queue: Promise.resolve(), pendingIce: [], facing: 'user', q: 0, mirror: true, fill: false, wake: null, ending: false,
+    guides: false, buffer: false, speedIdx: 0, replaying: false, auto: false, sens: 1, coach: 'off', sets: 0 };
+  /* Haptics: tiny, optional, only where the phone supports it. */
+  const hap = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  const HAP = { tap: 8, on: [10], off: 6, connected: [12, 50, 18], replay: [14, 60, 14], set: [8, 40, 8], done: [10, 40, 10, 40, 28] };
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest && e.target.closest('.go, .tog, .disc');
+    if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, x = document.createElement('span');
+    x.className = 'ripple'; x.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(x); setTimeout(() => x.remove(), 800);
+    hap(b.getAttribute('aria-pressed') === 'true' ? HAP.off : HAP.tap);
+  }, { passive: true });
+  const SPEEDS = [1, 0.5, 0.25], SPEED_LABEL = ['1×', '½×', '¼×'], SENS_LABEL = ['Low', 'Medium', 'High'];
+
+  function normalise(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); }
+  function say(el, msg) { el.textContent = msg || ''; el.hidden = !msg; }
+  function view(which) { $('stepStart').hidden = which !== 'start'; $('stepLive').hidden = which !== 'live'; }
+
+  // A code in the address (from the QR) pairs automatically; otherwise the person types it.
+  const fromUrl = normalise(new URLSearchParams(location.search).get('c'));
+  if (fromUrl.length === 6) {
+    S.code = fromUrl;
+    $('codeEntry').hidden = true;
+    $('paired').hidden = false; $('pairedCode').textContent = fromUrl.slice(0, 3) + ' ' + fromUrl.slice(3);
+    $('lede').textContent = 'Choose a camera to start.';
+  }
+  $('codeInput').addEventListener('input', (e) => {
+    const v = normalise(e.target.value);
+    e.target.value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v;
+  });
+
+  function explain(e) {
+    if (!window.isSecureContext) return 'The camera needs a secure page. Open this site over https.';
+    switch (e && e.name) {
+      case 'NotAllowedError': return 'Camera permission was blocked. Allow the camera for this site in your browser settings, then try again.';
+      case 'NotFoundError': return 'No camera was found on this phone.';
+      case 'NotReadableError': return 'Another app is using the camera. Close it and try again.';
+      case 'OverconstrainedError': return 'This camera does not support that mode. Try the other camera.';
+      default: return 'The camera could not start (' + ((e && e.name) || 'unknown error') + ').';
+    }
+  }
+
+  async function getStream() {
+    const q = QUALITY[S.q];
+    return navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: S.facing }, width: { ideal: q.w }, height: { ideal: q.h }, frameRate: { ideal: 30 } }, audio: false
+    });
+  }
+
+  function send(msg) {
+    const code = S.code;
+    S.queue = S.queue.then(() => fetch('/api/rooms/' + code + '/send?role=phone&pid=' + pid, { method: 'POST', body: JSON.stringify(msg) })).catch(() => {});
+  }
+  function sendCtl() { send({ type: 'ctl', mirror: S.mirror, fill: S.fill, guides: S.guides, buffer: S.buffer, speed: SPEEDS[S.speedIdx], auto: S.auto && S.buffer, sens: S.sens }); }
+
+  function renderReview() {
+    $('tBuffer').setAttribute('aria-pressed', String(S.buffer)); $('bufferText').textContent = S.buffer ? 'On' : 'Off';
+    $('review').hidden = !S.buffer;
+    $('speedText').textContent = SPEED_LABEL[S.speedIdx];
+    $('bReplay').innerHTML = S.replaying ? 'Back to live<small>Replay is playing on the TV</small>' : 'Replay last ~10 s<small>Plays on the TV</small>';
+    $('bReplay').classList.toggle('is-replaying', S.replaying);
+    $('bAuto').setAttribute('aria-pressed', String(S.auto)); $('autoText').textContent = S.auto ? 'On' : 'Off';
+    $('sensText').textContent = SENS_LABEL[S.sens];
+    $('autoNote').hidden = !S.auto;
+    renderCoach();
+  }
+  const COACH = { idle: 'Ready. Start your set.', moving: 'Moving. Nice.', still: 'Hold still…' };
+  const FOG = { since: 0, prev: 'off' };
+  Steam.fogLayer($('fogSelf'), () => (S.auto && S.buffer && !S.replaying && S.coach === 'still') ? Math.min(1, (performance.now() - FOG.since) / 2000) : 0);   // the TV waits 2 s of stillness, so the glass fogs over those 2 s
+  function renderCoach() {
+    if (S.coach === 'still' && FOG.prev !== 'still') FOG.since = performance.now(); FOG.prev = S.coach;
+    const on = S.auto && S.buffer && !S.replaying, v = $('stepLive').querySelector('.selfview');
+    $('coach').hidden = !on;
+    v.classList.toggle('armed', on && S.coach === 'idle');
+    v.classList.toggle('moving', on && S.coach === 'moving');
+    v.classList.toggle('still', on && S.coach === 'still');
+    const t = COACH[S.coach] || COACH.idle; if ($('coachText').textContent !== t) $('coachText').textContent = t;
+  }
+  function setReplaying(on) {
+    if (on && !S.replaying) { S.sets++; $('sets').hidden = false; const n = $('setsN'); n.textContent = S.sets; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); hap(HAP.replay); }
+    S.replaying = on; if (on) say($('liveNote'), ''); renderReview();
+  }
+
+  async function start(facing) {
+    say($('error'), ''); say($('info'), '');
+    if (!S.code) {
+      const typed = normalise($('codeInput').value);
+      if (typed.length !== 6) return say($('error'), 'Enter the 6-character code shown on your TV.');
+      S.code = typed;
+    }
+    S.facing = facing; S.ending = false;
+    try {
+      const r = await fetch('/api/rooms/' + S.code + '?pid=' + pid);
+      if (r.status === 404) {
+        S.code = ''; $('codeEntry').hidden = false; $('paired').hidden = true;
+        return say($('error'), 'That code is not active. Check the code on your TV, or scan it again.');
+      }
+      if (r.status === 429) return say($('error'), 'Too many tries. Wait a minute and try again.');
+      const info = await r.json();
+      if (info.busy) return say($('error'), 'Another phone is already connected to this TV.');
+    } catch (e) { return say($('error'), 'Can’t reach the server. Check your internet connection.'); }
+
+    try { S.stream = await getStream(); }
+    catch (e) { return say($('error'), explain(e)); }
+
+    attachPreview();
+    view('live'); setBadge('wait', 'Connecting…');
+    requestWake();
+    openEvents();
+  }
+
+  function attachPreview() {
+    const v = $('self');
+    v.srcObject = S.stream;
+    const track = S.stream.getVideoTracks()[0];
+    const st = track.getSettings();
+    if (st.facingMode) S.facing = st.facingMode;
+    v.classList.toggle('rear', S.facing === 'environment');
+    $('whichCam').textContent = S.facing === 'environment' ? 'Rear' : 'Front';
+    $('resText').textContent = QUALITY[S.q].label;
+    try { track.contentHint = 'motion'; } catch (e) {}
+    track.onended = () => { if (!S.ending) { setBadge('wait', 'Camera paused'); $('resume').hidden = false; say($('liveNote'), 'The camera stopped. This happens when the phone locks or another app takes the camera.'); } };
+    $('resume').hidden = true; say($('liveNote'), '');
+  }
+
+  function setBadge(kind, text) { $('badge').className = 'badge' + (kind === 'wait' ? ' wait' : ''); $('badgeText').textContent = text; }
+
+  async function iceConfig() {
+    try { const r = await fetch('/api/ice'); return await r.json(); }
+    catch (e) { return { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }; }
+  }
+
+  function openEvents() {
+    const es = new EventSource('/api/rooms/' + S.code + '/events?role=phone&pid=' + pid + '&sid=' + sid);
+    S.es = es;
+    es.onmessage = (e) => { try { onMessage(JSON.parse(e.data)); } catch (err) {} };
+    es.onerror = () => { if (es.readyState === EventSource.CLOSED && !S.ending) finish('Could not join the TV. It may be paired with another phone, or the code expired.'); };
+  }
+
+  async function onMessage(msg) {
+    if (msg.type === 'offer') return answer(msg.sdp);
+    if (msg.type === 'ice') return addIce(msg.candidate);
+    if (msg.type === 'ctl') {
+      if ('replaying' in msg) setReplaying(!!msg.replaying);
+      if (msg.replayError) say($('liveNote'), msg.replayError);
+      if (typeof msg.coach === 'string') { S.coach = msg.coach; renderCoach(); if (msg.coach === 'moving') hap(HAP.set); }
+      if (msg.calib) { S.calibrating = false; $('bCal').disabled = false; $('calText').textContent = msg.calib.ok ? 'Done' : 'Try again'; if (msg.calib.ok) hap(HAP.done); say($('liveNote'), msg.calib.msg); }
+      if (msg.buffer === false && S.buffer) { S.buffer = false; S.replaying = false; S.auto = false; renderReview(); }
+      return;
+    }
+    if (msg.type === 'bye') return finish('The TV ended the connection.');
+    if (msg.type === 'tv-left') return finish('The TV closed the pairing screen.');
+  }
+
+  function addIce(c) {
+    if (!c || !S.pc) return;
+    if (S.pc.remoteDescription) S.pc.addIceCandidate(c).catch(() => {}); else S.pendingIce.push(c);
+  }
+
+  async function answer(sdp) {
+    if (!S.stream) return;
+    if (!S.pc || S.pc.signalingState === 'closed' || sdp.type !== 'offer') { /* handled below */ }
+    // A new offer while a connection is already up is an ICE restart; keep the same connection.
+    if (!S.pc) {
+      const cfg = await iceConfig();
+      const pc = new RTCPeerConnection(cfg);
+      S.pc = pc; S.pendingIce = [];
+      pc.onicecandidate = (e) => { if (e.candidate) send({ type: 'ice', candidate: e.candidate }); };
+      pc.onconnectionstatechange = () => {
+        if (pc !== S.pc) return;
+        const st = pc.connectionState;
+        if (st === 'connected') { setBadge('live', 'Live on TV'); sendCtl(); tune(); const sv = $('stepLive').querySelector('.selfview'); sv.classList.remove('burst'); void sv.offsetWidth; sv.classList.add('burst'); hap(HAP.connected); }
+        else if (st === 'connecting') setBadge('wait', 'Connecting…');
+        else if (st === 'disconnected' || st === 'failed') setBadge('wait', 'Reconnecting…');
+      };
+    }
+    const pc = S.pc;
+    try {
+      await pc.setRemoteDescription(sdp);
+      const track = S.stream.getVideoTracks()[0];
+      if (!pc.getSenders().some((s) => s.track)) pc.addTrack(track, S.stream);
+      const ans = await pc.createAnswer();
+      await pc.setLocalDescription(ans);
+      send({ type: 'answer', sdp: pc.localDescription });
+      const list = S.pendingIce; S.pendingIce = [];
+      list.forEach((c) => pc.addIceCandidate(c).catch(() => {}));
+    } catch (e) { setBadge('wait', 'Reconnecting…'); }
+  }
+
+  // Prefer smooth, low-delay video over sharpness when the network is busy.
+  async function tune() {
+    try {
+      const sender = S.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
+      const p = sender.getParameters();
+      if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+      p.encodings[0].maxBitrate = QUALITY[S.q].w >= 1920 ? 6000000 : 3000000;
+      p.degradationPreference = 'maintain-framerate';
+      await sender.setParameters(p);
+    } catch (e) {}
+  }
+
+  async function swapStream() {
+    const old = S.stream;
+    let next;
+    try { next = await getStream(); } catch (e) { say($('liveNote'), explain(e)); return false; }
+    S.stream = next;
+    attachPreview();
+    if (S.pc) {
+      const sender = S.pc.getSenders().find((s) => s.track || true);
+      try { if (sender) await sender.replaceTrack(next.getVideoTracks()[0]); } catch (e) {}
+      tune();
+    }
+    if (old) { old.getTracks().forEach((t) => { t.onended = null; t.stop(); }); }
+    return true;
+  }
+
+  async function requestWake() { try { if ('wakeLock' in navigator) S.wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  function releaseWake() { try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; }
+
+  function teardown() {
+    S.ending = true;
+    if (S.es) { S.es.onerror = null; S.es.onmessage = null; S.es.close(); S.es = null; }
+    if (S.pc) { S.pc.onconnectionstatechange = null; try { S.pc.close(); } catch (e) {} S.pc = null; }
+    if (S.stream) { S.stream.getTracks().forEach((t) => { t.onended = null; t.stop(); }); S.stream = null; }
+    $('self').srcObject = null;
+    releaseWake();
+    Object.assign(S, { mirror: true, fill: false, guides: false, buffer: false, speedIdx: 0, replaying: false, auto: false, sens: 1 });
+    $('bCal').disabled = false; $('calText').textContent = 'Teach it your room';
+    S.coach = 'off'; S.sets = 0; $('sets').hidden = true; $('setsN').textContent = '0';
+    $('tMirror').setAttribute('aria-pressed', 'true'); $('mirrorText').textContent = 'On';
+    $('tFill').setAttribute('aria-pressed', 'false'); $('fillText').textContent = 'Off';
+    $('tGuides').setAttribute('aria-pressed', 'false'); $('guidesText').textContent = 'Off';
+    renderReview();
+  }
+
+  function finish(message) {
+    teardown();
+    S.code = '';
+    view('start');
+    $('codeEntry').hidden = false; $('paired').hidden = true;
+    $('lede').textContent = 'Scan the new code on your TV, or type it here.';
+    if (message) say($('info'), message);
+  }
+
+  /* Wiring */
+  $('goFront').addEventListener('click', () => start('user'));
+  $('goRear').addEventListener('click', () => start('environment'));
+  $('tSwitch').addEventListener('click', async () => { S.facing = S.facing === 'user' ? 'environment' : 'user'; if (!(await swapStream())) S.facing = S.facing === 'user' ? 'environment' : 'user'; });
+  $('tRes').addEventListener('click', async () => { S.q = (S.q + 1) % QUALITY.length; if (!(await swapStream())) S.q = (S.q + 1) % QUALITY.length; });
+  $('tMirror').addEventListener('click', () => { S.mirror = !S.mirror; $('tMirror').setAttribute('aria-pressed', String(S.mirror)); $('mirrorText').textContent = S.mirror ? 'On' : 'Off'; sendCtl(); });
+  $('tFill').addEventListener('click', () => { S.fill = !S.fill; $('tFill').setAttribute('aria-pressed', String(S.fill)); $('fillText').textContent = S.fill ? 'On' : 'Off'; sendCtl(); });
+  $('tGuides').addEventListener('click', () => { S.guides = !S.guides; $('tGuides').setAttribute('aria-pressed', String(S.guides)); $('guidesText').textContent = S.guides ? 'On' : 'Off'; sendCtl(); });
+  $('tBuffer').addEventListener('click', () => { S.buffer = !S.buffer; if (!S.buffer) { S.replaying = false; S.auto = false; } say($('liveNote'), ''); renderReview(); sendCtl(); });
+  $('bAuto').addEventListener('click', () => { S.auto = !S.auto; renderReview(); sendCtl(); });
+  $('bSens').addEventListener('click', () => { S.sens = (S.sens + 1) % 3; $('calText').textContent = 'Teach it your room'; renderReview(); sendCtl(); });
+  $('bCal').addEventListener('click', () => { S.calibrating = true; $('bCal').disabled = true; $('calText').textContent = 'Look at the TV…'; say($('liveNote'), 'Follow the prompts on the TV. Keep the phone still on its stand.'); send({ type: 'ctl', calibrate: true }); });
+  $('bSpeed').addEventListener('click', () => { S.speedIdx = (S.speedIdx + 1) % SPEEDS.length; renderReview(); sendCtl(); });
+  $('bReplay').addEventListener('click', () => { if (S.replaying) send({ type: 'ctl', replay: false }); else { say($('liveNote'), ''); send({ type: 'ctl', replay: SPEEDS[S.speedIdx] }); } });
+  $('resume').addEventListener('click', () => swapStream());
+  $('disc').addEventListener('click', () => { send({ type: 'bye' }); setTimeout(() => finish('Disconnected.'), 100); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && S.stream) {
+      requestWake();
+      const t = S.stream.getVideoTracks()[0];
+      if (t && t.readyState === 'ended') { setBadge('wait', 'Camera paused'); $('resume').hidden = false; }
+    }
+  });
+  window.__phone = S;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E1A19">
+<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reflection">
+<script src="/pwa.js" defer></script>
+<title>Reflection TV</title>
+<link rel="stylesheet" href="/ui.css">
+<style>
+/* TV: ice glass in the dark. Pairing is one calm moment: a headline, six frosted keys, a QR on glass. The live mirror is full-bleed with glowing frost corners. */
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background-attachment: fixed; color: var(--frost); font-family: var(--font); overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ice); outline-offset: 3px; }
+
+#wait { position: fixed; inset: 0; display: grid; place-items: center; padding: 5vmin; }
+#wait[hidden] { display: none; }
+.pair { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 7vmin; align-items: center; width: min(100%, 84rem); }
+.brand { display: flex; align-items: center; gap: 1rem; margin-bottom: 4vmin; }
+.brand .mark { width: 2.5rem; height: 2.5rem; }
+.brand b { font-weight: 700; font-size: 2.25rem; letter-spacing: -0.02em; line-height: 1; }
+h1 { margin: 0 0 4vmin; font-weight: 800; font-size: clamp(3rem, 10.5vmin, 8.5rem); line-height: 0.95; letter-spacing: -0.045em; text-wrap: balance;
+  background: linear-gradient(180deg, #fff 35%, #FFD6BC); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.4vmin; color: var(--mute); font-size: clamp(1.05rem, 2.5vmin, 1.6rem); }
+ol li { display: flex; gap: 1.1rem; align-items: center; }
+ol b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; font-size: 0.8em; font-weight: 700; color: var(--ink); background: linear-gradient(160deg, #fff, var(--ice)); box-shadow: 0 0 18px rgba(255,180,138, 0.5); }
+.code-label { margin-top: 5vmin; color: var(--mute); font-size: clamp(1rem, 2.2vmin, 1.4rem); }
+
+/* The code: six frosted keys, three and three */
+#code { display: flex; align-items: center; gap: 1.2vmin; margin-top: 1.8vmin; }
+.tp { display: grid; place-items: center; width: clamp(3.2rem, 9vmin, 7.2rem); height: clamp(4.4rem, 12.4vmin, 9.8rem); border-radius: 2.2vmin; font-weight: 700; font-size: clamp(2.8rem, 8.4vmin, 6.8rem); line-height: 1; letter-spacing: -0.02em; color: var(--frost); font-variant-numeric: tabular-nums;
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -2vmin 3vmin rgba(255,180,138, 0.06), 0 1.6vmin 4vmin rgba(0, 4, 20, 0.5); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); text-shadow: 0 0 2.4vmin rgba(255,180,138, 0.55); }
+.tp:nth-child(3) { margin-right: 2.4vmin; }
+.tp.blank { opacity: 0.4; }
+#where { color: var(--mute); font-size: clamp(0.95rem, 2vmin, 1.25rem); margin-top: 1.6vmin; overflow-wrap: anywhere; }
+
+.qrcol { display: grid; justify-items: center; gap: 3.5vmin; }
+.qrframe { position: relative; width: min(100%, 50vmin); aspect-ratio: 1; padding: 3.2vmin; border-radius: 5vmin; background: var(--glass); border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 3vmin 8vmin rgba(0, 4, 20, 0.55), 0 0 12vmin rgba(255,180,138, 0.16); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.qrframe .marks { display: none; }
+#qr { position: relative; width: 100%; height: 100%; background: #fff; border-radius: 2.4vmin; overflow: hidden; }
+#qr svg { display: block; width: 100%; height: 100%; }
+#status { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.6rem 1.3rem; border-radius: 99px; font-size: clamp(1rem, 2.1vmin, 1.3rem);
+  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+#status .dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--ice); box-shadow: 0 0 12px var(--ice); animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } .qrframe { width: min(100%, 60vw); } }
+
+/* Live mirror */
+#live { position: fixed; inset: 0; background: #000; }
+#live[hidden] { display: none; }
+#video { width: 100%; height: 100%; object-fit: contain; background: #000; transform: scaleX(-1); }
+#video.noflip { transform: none; }
+#video.fill { object-fit: cover; }
+#marks { inset: 2.6vmin; --s: 7vmin; --w: 0.6vmin; opacity: 0.9; z-index: 2; }
+#live.replaying #marks { --m: var(--replay); opacity: 1; }
+#hud { position: fixed; inset: 0; pointer-events: none; transition: opacity 0.35s ease; z-index: 3; }
+#hud.idle { opacity: 0; }
+.top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 4.4vmin 5vmin; background: linear-gradient(rgba(6, 11, 23, 0.65), transparent); }
+.pill { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.5rem 1.2rem; border-radius: 99px; font-weight: 600; font-size: clamp(0.9rem, 1.9vmin, 1.2rem);
+  background: rgba(6, 11, 23, 0.5); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 rgba(228,235,226, 0.3); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.pill .dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--live); box-shadow: 0 0 12px var(--live); }
+.pill.replaying .dot { background: var(--replay); box-shadow: 0 0 12px var(--replay); }
+#stats { color: #C9D6D1; font-size: clamp(0.85rem, 1.8vmin, 1.1rem); font-variant-numeric: tabular-nums; font-weight: 500; }
+#disc { position: absolute; left: 50%; bottom: 5vmin; transform: translateX(-50%); pointer-events: auto; min-height: 3.5rem; padding: 0.75rem 2.2rem; border-radius: 99px; cursor: pointer;
+  font-size: clamp(1rem, 2.2vmin, 1.4rem); font-weight: 600; background: rgba(6, 11, 23, 0.5); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 rgba(228,235,226, 0.3);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); transition: background-color 0.3s, border-color 0.3s; }
+#disc:hover, #disc:focus-visible { background: rgba(255, 120, 150, 0.22); border-color: rgba(255, 143, 163, 0.7); }
+
+/* Replay and guides sit between the live video and the HUD */
+#replay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; transform: scaleX(-1); }
+#replay.noflip { transform: none; }
+#replay.fill { object-fit: cover; }
+/* Guide lines are light: a centre line, thirds, and a ring to stand in */
+#guides { position: absolute; inset: 0; pointer-events: none; z-index: 1; --t: rgba(228,235,226, 0.22);
+  background:
+    linear-gradient(90deg, transparent calc(33.333% - 0.5px), var(--t) calc(33.333% - 0.5px), var(--t) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)),
+    linear-gradient(90deg, transparent calc(66.666% - 0.5px), var(--t) calc(66.666% - 0.5px), var(--t) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)),
+    linear-gradient(0deg, transparent calc(33.333% - 0.5px), var(--t) calc(33.333% - 0.5px), var(--t) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px)),
+    linear-gradient(0deg, transparent calc(66.666% - 0.5px), var(--t) calc(66.666% - 0.5px), var(--t) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)),
+    linear-gradient(90deg, transparent calc(50% - 0.2vmin), rgba(255,180,138, 0.75) calc(50% - 0.2vmin), rgba(255,180,138, 0.75) calc(50% + 0.2vmin), transparent calc(50% + 0.2vmin)); }
+#guides::after { content: ""; position: absolute; left: 50%; bottom: 7vmin; width: 26vmin; height: 7vmin; transform: translateX(-50%); border-radius: 50%; border: 0.4vmin solid rgba(255,180,138, 0.8); box-shadow: 0 0 3vmin rgba(255,180,138, 0.5), inset 0 0 3vmin rgba(255,180,138, 0.25); }
+#replay[hidden], #guides[hidden] { display: none; }
+
+/* Auto replay calibration prompt: a slab of glass */
+#calib { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%; text-align: center; padding: 3vmin 6vmin; border-radius: 4vmin; z-index: 4; pointer-events: none;
+  font-weight: 800; font-size: clamp(2.2rem, 8vmin, 6.4rem); line-height: 1; letter-spacing: -0.03em; background: rgba(10, 20, 40, 0.55); border: 1px solid var(--glass-line);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 4vmin 10vmin rgba(0, 4, 20, 0.6); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
+#calib small { display: block; margin-top: 0.5em; font-size: 0.26em; font-weight: 500; letter-spacing: 0; line-height: 1.3; color: #C9D6D1; }
+#calib[hidden] { display: none; }
+
+/* One orchestrated moment: the mirror arrives like fog clearing. Replay and joining answer what the person did. */
+#live:not([hidden]) { animation: liveIn 1s var(--ease) both; }
+@keyframes liveIn { from { opacity: 0; transform: scale(1.035); filter: blur(14px); } to { opacity: 1; transform: none; filter: none; } }
+#wait:not([hidden]) .tp { animation: lay 0.6s var(--spring) both; }
+#wait:not([hidden]) .tp:nth-child(2) { animation-delay: 70ms; } #wait:not([hidden]) .tp:nth-child(3) { animation-delay: 140ms; }
+#wait:not([hidden]) .tp:nth-child(4) { animation-delay: 210ms; } #wait:not([hidden]) .tp:nth-child(5) { animation-delay: 280ms; } #wait:not([hidden]) .tp:nth-child(6) { animation-delay: 350ms; }
+@keyframes lay { from { opacity: 0; translate: 0 -3vmin; scale: 1.15; filter: blur(8px); } to { opacity: 1; translate: 0 0; scale: 1; filter: none; } }
+#replay:not([hidden]) { animation: replayIn 0.55s var(--ease) both; }
+@keyframes replayIn { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; } }
+#replay:not([hidden]):not(.noflip) { animation-name: replayInFlip; }
+@keyframes replayInFlip { from { opacity: 0; transform: scaleX(-1.02) scaleY(1.02); } to { opacity: 1; transform: scaleX(-1); } }
+#live.replaying::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 16vmin rgba(184, 164, 255, 0.5); animation: glowIn 0.6s var(--ease) both; }
+@keyframes glowIn { from { opacity: 0; } to { opacity: 1; } }
+#live.joined::before { content: ""; position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 0.5vmin solid var(--live); box-shadow: 0 0 4vmin var(--live); pointer-events: none; z-index: 5; animation: ringOut 1.3s var(--ease) forwards; }
+@keyframes ringOut { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(3.2); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tp, .qrframe, #status { background: var(--glass-solid); } .pill, #disc, #calib { background: rgba(6, 11, 23, 0.85); } }
+#fog { z-index: 1; }
+.qrframe { border-radius: 1.5rem; }
+</style>
+</head>
+<body class="aurora">
+
+<section id="wait" aria-labelledby="title">
+  <div class="pair">
+    <div>
+      <div class="brand"><div class="mark" aria-hidden="true"></div><b>Reflection</b></div>
+      <h1 id="title">See yourself on the big screen.</h1>
+      <ol>
+        <li><b>1</b><span>Scan this code with your phone camera.</span></li>
+        <li><b>2</b><span>Choose the front or rear camera.</span></li>
+        <li><b>3</b><span>Your mirror appears here.</span></li>
+      </ol>
+      <div class="code-label">Or type this code on your phone</div>
+      <div id="code" role="img" aria-live="polite" aria-label="Getting a code"></div>
+      <div id="where"></div>
+    </div>
+    <div class="qrcol">
+      <div class="qrframe"><div id="qr" aria-hidden="true"></div><i class="marks" aria-hidden="true"></i></div>
+      <div id="status"><span class="dot" aria-hidden="true"></span><span id="statusText">Getting ready…</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="live" hidden>
+  <video id="video" autoplay playsinline muted></video>
+  <video id="replay" playsinline muted hidden></video>
+  <canvas id="fog" class="fog" aria-hidden="true"></canvas>
+  <div id="guides" hidden aria-hidden="true"></div>
+  <div id="calib" role="status" aria-live="polite" hidden></div>
+  <i id="marks" class="marks" aria-hidden="true"></i>
+  <div id="hud">
+    <div class="top">
+      <span class="pill"><span class="dot" aria-hidden="true"></span><span id="liveText">Phone camera live</span></span>
+      <span class="pill" id="stats">—</span>
+    </div>
+    <button id="disc" type="button">Disconnect</button>
+  </div>
+</section>
+
+<script src="qr.js"></script>
+<script src="/steam.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const video = $('video');
+  const S = { room: null, es: null, pc: null, queue: Promise.resolve(), pendingIce: [], graceTimer: 0, idleTimer: 0, statsTimer: 0, prev: null, mirror: true, fill: false, token: 0,
+    guides: false, wantBuffer: false, replaying: false, auto: false, sens: 1, speed: 1, cal: null, calibrating: false };
+  /* Session numbers for the pilot. Counts only; no video, no names. Sent once when the session ends. */
+  const SM = { start: 0, replays: 0, autoReplays: 0, compares: 0, calibrated: false, connType: '' };
+  function reportSession(room) {
+    if (!room || !SM.start) return;
+    const body = JSON.stringify({ durationMs: Date.now() - SM.start, connType: SM.connType, replays: SM.replays, autoReplays: SM.autoReplays, compares: SM.compares, calibrated: SM.calibrated });
+    SM.start = 0;
+    try { navigator.sendBeacon('/api/rooms/' + room.code + '/metrics?secret=' + room.secret, new Blob([body], { type: 'application/json' })); } catch (e) {}
+  }
+  window.__SM = SM;
+
+  function setStatus(text) { $('statusText').textContent = text; }
+  /* The code is laid out as six glass keys, three and three */
+  function renderCode(c) {
+    const el = $('code'); el.textContent = '';
+    el.setAttribute('aria-label', c ? 'Code ' + c.split('').join(' ') : 'Getting a code');
+    for (let i = 0; i < 6; i++) { const t = document.createElement('span'); t.className = 'tp' + (c ? '' : ' blank'); t.setAttribute('aria-hidden', 'true'); t.textContent = c ? c[i] : '·'; el.appendChild(t); }
+  }
+  /* Keep the TV awake while the mirror is showing, where the browser allows it. If not, the TV's own sleep setting still applies. */
+  let wake = null;
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+      else if (!on && wake) { await wake.release(); wake = null; }
+    } catch (e) { wake = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !$('live').hidden) keepAwake(true); });
+  function show(which) { $('wait').hidden = which !== 'wait'; $('live').hidden = which !== 'live'; keepAwake(which === 'live'); }
+
+  async function iceConfig() {
+    try { const r = await fetch('/api/ice'); return await r.json(); }
+    catch (e) { return { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }; }
+  }
+
+  function send(msg) {
+    const room = S.room; if (!room) return;
+    S.queue = S.queue.then(() => fetch('/api/rooms/' + room.code + '/send?role=tv&secret=' + room.secret, { method: 'POST', body: JSON.stringify(msg) })).catch(() => {});
+  }
+
+  function closePeer() {
+    bufferStop(); stopSampler();   // the replay buffer never outlives the video connection
+    clearInterval(S.statsTimer); S.prev = null;
+    if (S.pc) { S.pc.onconnectionstatechange = null; S.pc.ontrack = null; S.pc.onicecandidate = null; try { S.pc.close(); } catch (e) {} }
+    S.pc = null; S.pendingIce = [];
+    video.srcObject = null;
+  }
+
+  function closeRoom(notify) {
+    S.token++;
+    clearTimeout(S.graceTimer);
+    Object.assign(S, { mirror: true, fill: false, guides: false, wantBuffer: false, auto: false, sens: 1, speed: 1, cal: null, calibrating: false });
+    $('calib').hidden = true;
+    if (S.es) { S.es.onmessage = null; S.es.onerror = null; S.es.close(); S.es = null; }
+    const room = S.room; S.room = null;
+    reportSession(room);
+    closePeer();
+    if (room && notify) fetch('/api/rooms/' + room.code + '?secret=' + room.secret, { method: 'DELETE' }).catch(() => {});
+  }
+
+  async function newRoom() {
+    closeRoom(true);
+    show('wait'); applyView();
+    renderCode(''); $('qr').innerHTML = '';
+    setStatus('Getting ready…');
+    const token = S.token;
+    try {
+      const r = await fetch('/api/rooms', { method: 'POST' });
+      if (!r.ok) throw new Error('http ' + r.status);
+      const room = await r.json();
+      if (token !== S.token) return;
+      S.room = room;
+      const phoneUrl = location.origin + '/phone.html?c=' + room.code;
+      renderCode(room.code);
+      $('where').textContent = location.host + '/phone.html';
+      $('qr').innerHTML = QR.svg(phoneUrl, { margin: 3 });
+      setStatus('Waiting for your phone');
+      openEvents(token);
+    } catch (e) {
+      if (token !== S.token) return;
+      setStatus('Can’t reach the server. Retrying…');
+      setTimeout(() => { if (token === S.token) newRoom(); }, 3000);
+    }
+  }
+
+  function openEvents(token) {
+    const room = S.room;
+    const es = new EventSource('/api/rooms/' + room.code + '/events?role=tv&secret=' + room.secret);
+    S.es = es;
+    es.onmessage = (e) => { if (token === S.token) { try { onMessage(JSON.parse(e.data)); } catch (err) {} } };
+    es.onerror = () => { if (token === S.token && es.readyState === EventSource.CLOSED) setTimeout(() => { if (token === S.token) newRoom(); }, 1500); };
+  }
+
+  function onMessage(msg) {
+    switch (msg.type) {
+      case 'hello': if (msg.phone && !S.pc) { S.sid = msg.sid; startOffer(false); } break;
+      case 'phone-joined':
+        clearTimeout(S.graceTimer);
+        if (S.pc && S.sid === msg.sid) break;   // same page, only the signalling stream blipped
+        S.sid = msg.sid;
+        setStatus('Phone connected. Starting video…');
+        if (!SM.start) Object.assign(SM, { start: Date.now(), replays: 0, autoReplays: 0, compares: 0, calibrated: false, connType: '' });
+        startOffer(false); break;
+      case 'phone-left':
+        setStatus('Phone disconnected. Waiting for it to return…');
+        clearTimeout(S.graceTimer);
+        S.graceTimer = setTimeout(newRoom, 20000); break;
+      case 'answer':
+        if (S.pc && S.pc.signalingState === 'have-local-offer') S.pc.setRemoteDescription(msg.sdp).then(flushIce).catch(() => {}); break;
+      case 'ice': addIce(msg.candidate); break;
+      case 'ctl':
+        if (typeof msg.mirror === 'boolean') S.mirror = msg.mirror;
+        if (typeof msg.fill === 'boolean') S.fill = msg.fill;
+        if (typeof msg.guides === 'boolean') S.guides = msg.guides;
+        if ([1, 0.5, 0.25].includes(msg.speed)) S.speed = msg.speed;
+        if ([0, 1, 2].includes(msg.sens) && msg.sens !== S.sens) { S.sens = msg.sens; S.cal = null; if (S.auto) startSampler(); }
+        if (msg.calibrate === true) calibrate();
+        if (typeof msg.buffer === 'boolean') setBuffer(msg.buffer);
+        if (typeof msg.auto === 'boolean') setAuto(msg.auto);
+        if ('replay' in msg) { if (msg.replay === false) stopReplay(false); else requestReplay([1, 0.5, 0.25].includes(msg.replay) ? msg.replay : 1); }
+        applyView(); break;
+      case 'bye': newRoom(); break;
+    }
+  }
+
+  function addIce(c) {
+    if (!c || !S.pc) return;
+    if (S.pc.remoteDescription) S.pc.addIceCandidate(c).catch(() => {}); else S.pendingIce.push(c);
+  }
+  function flushIce() { const list = S.pendingIce; S.pendingIce = []; list.forEach((c) => S.pc && S.pc.addIceCandidate(c).catch(() => {})); }
+
+  async function startOffer(restart) {
+    const token = S.token;
+    if (!restart) closePeer();
+    let pc = S.pc;
+    if (!pc) {
+      const cfg = await iceConfig();
+      if (token !== S.token) return;
+      pc = new RTCPeerConnection(cfg);
+      S.pc = pc;
+      pc.addTransceiver('video', { direction: 'recvonly' });
+      pc.onicecandidate = (e) => { if (e.candidate) send({ type: 'ice', candidate: e.candidate }); };
+      pc.ontrack = (e) => {
+        video.srcObject = e.streams[0] || new MediaStream([e.track]);
+        try { e.receiver.jitterBufferTarget = 0; } catch (err) {}
+        try { e.receiver.playoutDelayHint = 0; } catch (err) {}
+        video.play().catch(() => {});
+        if (S.wantBuffer) bufferStart();
+        if (S.auto) startSampler();
+      };
+      pc.onconnectionstatechange = () => onConn(pc);
+    }
+    try {
+      const offer = await pc.createOffer(restart ? { iceRestart: true } : undefined);
+      await pc.setLocalDescription(offer);
+      send({ type: 'offer', sdp: pc.localDescription });
+    } catch (e) {}
+  }
+
+  function onConn(pc) {
+    if (pc !== S.pc) return;
+    const st = pc.connectionState;
+    if (st === 'connected') {
+      clearTimeout(S.graceTimer);
+      const first = $('live').hidden;
+      show('live'); applyView(); poke(); startStats();
+      if (first) { $('live').classList.add('joined'); setTimeout(() => $('live').classList.remove('joined'), 1500); }
+      $('liveText').textContent = 'Phone camera live';
+    } else if (st === 'disconnected') {
+      $('liveText').textContent = 'Reconnecting…';
+      setTimeout(() => { if (pc === S.pc && pc.connectionState === 'disconnected') startOffer(true); }, 2500);
+    } else if (st === 'failed') {
+      $('liveText').textContent = 'Reconnecting…';
+      startOffer(true);
+    }
+  }
+
+  function applyView() {
+    [video, $('replay')].forEach((v) => { v.classList.toggle('noflip', !S.mirror); v.classList.toggle('fill', S.fill); });
+    $('guides').hidden = !S.guides;
+  }
+
+  /* Replay buffer.
+     Off by default. When the phone turns it on, the TV records the incoming video in short pieces
+     held only in memory, keeps the newest three, and plays the latest ~8 to 15 seconds on request.
+     Nothing is saved or uploaded. It is erased when replay mode is turned off or the phone disconnects. */
+  const SEG_MS = 5000, MAX_SEGS = 3, MIN_REPLAY_MS = 1500, TARGET_REPLAY_MS = 8000;
+  const R = { on: false, rec: null, segs: [], mime: '', timer: 0, after: null, urls: [] };
+  const tell = (o) => send(Object.assign({ type: 'ctl' }, o));
+  const SPEED_LABEL = { 1: '1×', 0.5: '½×', 0.25: '¼×' };
+
+  function pickMime() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    return ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+  }
+  function setBuffer(on) {
+    S.wantBuffer = on;
+    if (on) { if (video.srcObject) bufferStart(); }
+    else { bufferStop(); setAuto(false); }
+  }
+  function bufferStart() {
+    if (R.on || !video.srcObject) return;
+    R.mime = pickMime();
+    if (!R.mime) { S.wantBuffer = false; tell({ replayError: 'This TV browser cannot do replay.', buffer: false }); return; }
+    R.on = true;
+    segment();
+  }
+  function segment() {
+    if (!R.on) return;
+    const stream = video.srcObject; if (!stream) { R.on = false; return; }
+    const chunks = [], t0 = performance.now();
+    let rec;
+    try { rec = new MediaRecorder(stream, { mimeType: R.mime, videoBitsPerSecond: 3000000 }); }
+    catch (e) { R.on = false; S.wantBuffer = false; tell({ replayError: 'This TV browser cannot do replay.', buffer: false }); return; }
+    R.rec = rec;
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      if (chunks.length) { R.segs.push({ blob: new Blob(chunks, { type: R.mime }), ms: performance.now() - t0 }); while (R.segs.length > MAX_SEGS) R.segs.shift(); }
+      const cb = R.after; R.after = null;
+      if (R.on) segment();
+      if (cb) cb();
+    };
+    rec.start(250);
+    R.timer = setTimeout(() => { if (rec.state === 'recording') rec.stop(); }, SEG_MS);
+  }
+  function bufferStop() {
+    stopReplay(false);
+    R.on = false; R.after = null; clearTimeout(R.timer);
+    const rec = R.rec; R.rec = null;
+    if (rec) { rec.ondataavailable = null; rec.onstop = null; try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} }
+    R.segs = [];
+  }
+  function requestReplay(speed, quiet) {
+    if (S.replaying) return;
+    if (!R.on || !R.rec) { if (!quiet) tell({ replayError: 'Turn on replay mode first.' }); return; }
+    SM.replays++; if (quiet) SM.autoReplays++;
+    R.after = () => playReplay(speed, quiet);
+    clearTimeout(R.timer);
+    if (R.rec.state === 'recording') R.rec.stop(); else { const cb = R.after; R.after = null; cb(); }
+  }
+  function playReplay(speed, quiet) {
+    const pick = []; let total = 0;
+    for (let i = R.segs.length - 1; i >= 0; i--) { pick.unshift(R.segs[i]); total += R.segs[i].ms; if (total >= TARGET_REPLAY_MS) break; }
+    if (total < MIN_REPLAY_MS) { if (!quiet) tell({ replayError: 'Not enough video yet. Keep going for a few seconds, then try again.', replaying: false }); return; }
+    S.replaying = true;
+    const v = $('replay'); let i = 0;
+    v.hidden = false; $('live').classList.add('replaying'); v.defaultPlaybackRate = speed;
+    $('liveText').textContent = 'Replay · ' + SPEED_LABEL[speed];
+    document.querySelector('.top .pill').classList.add('replaying');
+    poke(); tell({ replaying: true });
+    const next = () => {
+      if (!S.replaying) return;
+      if (i >= pick.length) return stopReplay(true);
+      const url = URL.createObjectURL(pick[i++].blob);
+      R.urls.push(url);
+      v.src = url; v.playbackRate = speed;
+      v.play().catch(() => stopReplay(true));
+    };
+    v.onended = next; v.onerror = () => stopReplay(true);
+    next();
+  }
+  function stopReplay(finished) {
+    if (!S.replaying) return;
+    S.replaying = false;
+    const v = $('replay'); v.onended = null; v.onerror = null;
+    try { v.pause(); } catch (e) {}
+    v.removeAttribute('src'); try { v.load(); } catch (e) {}
+    v.hidden = true; $('live').classList.remove('replaying');
+    R.urls.forEach((u) => URL.revokeObjectURL(u)); R.urls = [];
+    $('liveText').textContent = 'Phone camera live';
+    document.querySelector('.top .pill').classList.remove('replaying');
+    if (M.gate) M.gate.hold(performance.now() + 3000);   // do not re-trigger from the person watching the replay
+    tell({ replaying: false, finished: !!finished });
+  }
+  /* Hands-free replay.
+     The TV compares small greyscale copies of the live picture ten times a second. When the person has
+     been moving for a moment and then holds still for about two seconds, it replays what they just did.
+     The pictures are compared and thrown away; nothing from this is stored. */
+  const SENS = [{ moveT: 7, stillT: 3.5 }, { moveT: 4, stillT: 2 }, { moveT: 2.5, stillT: 1.2 }];   // low, medium, high
+  function makeGate(p) {
+    let state = 'idle', moveAccum = 0, stillStart = null, holdUntil = 0, lastT = null;
+    return {
+      reset() { state = 'idle'; moveAccum = 0; stillStart = null; lastT = null; },
+      phase() { return state === 'idle' ? 'idle' : stillStart !== null ? 'still' : 'moving'; },
+      progress(now) { return stillStart !== null ? Math.min(1, (now - stillStart) / p.stillMs) : 0; },   // how far the glass has fogged: 0 to 1
+      hold(until) { holdUntil = until; this.reset(); },
+      push(score, t) {
+        if (t < holdUntil) { lastT = t; return null; }
+        const dt = lastT === null ? 0 : Math.min(t - lastT, 500); lastT = t;
+        if (state === 'idle') {
+          if (score > p.moveT) { moveAccum += dt; if (moveAccum >= p.moveMs) { state = 'moving'; stillStart = null; } }
+          else moveAccum = Math.max(0, moveAccum - dt);
+          return null;
+        }
+        if (score < p.stillT) {
+          if (stillStart === null) stillStart = t;
+          if (t - stillStart >= p.stillMs) { state = 'idle'; moveAccum = 0; stillStart = null; return 'trigger'; }
+        } else stillStart = null;
+        return null;
+      }
+    };
+  }
+  const M = { timer: 0, ctx: null, prev: null, gate: null, score: null, phase: null };
+  function setAuto(on) {
+    const next = !!on && S.wantBuffer;
+    if (next === S.auto && (M.timer || !next)) return;   // already in that state; keep the gate as it is
+    S.auto = next;
+    if (next) startSampler(); else stopSampler();
+  }
+  function startSampler() {
+    stopSampler();
+    if (!S.auto || !video.srcObject) return;
+    const c = document.createElement('canvas'); c.width = 48; c.height = 27;
+    M.ctx = c.getContext('2d', { willReadFrequently: true });
+    const th = S.cal || SENS[S.sens];
+    M.gate = makeGate({ moveT: th.moveT, stillT: th.stillT, moveMs: 1200, stillMs: 2000 });
+    M.timer = setInterval(sample, 100);
+    coachSync('idle');
+  }
+  function stopSampler() { clearInterval(M.timer); M.timer = 0; M.prev = null; M.gate = null; M.score = null; M.phase = null; tell({ coach: 'off' }); }
+  function sample() {
+    if (!M.gate || !video.videoWidth) return;
+    if (S.replaying) { M.prev = null; return; }
+    let d;
+    try { M.ctx.drawImage(video, 0, 0, 48, 27); d = M.ctx.getImageData(0, 0, 48, 27).data; } catch (e) { return; }
+    const n = 48 * 27, luma = new Float32Array(n); let diff = 0;
+    for (let i = 0, j = 0; i < n; i++, j += 4) {
+      const l = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2];
+      luma[i] = l; if (M.prev) diff += Math.abs(l - M.prev[i]);
+    }
+    const had = M.prev; M.prev = luma;
+    if (had) handleScore(diff / n, performance.now());
+  }
+  function handleScore(score, now) {
+    if (!M.gate || S.replaying) return;
+    M.score = score;
+    const fired = M.gate.push(score, now) === 'trigger';
+    coachSync(fired ? 'idle' : M.gate.phase());
+    if (fired) requestReplay(S.speed, true);
+  }
+  /* Tell the phone what the room sees, only when it changes, so the phone can react to the person. */
+  function coachSync(ph) { if (M.phase === ph) return; M.phase = ph; tell({ coach: ph }); }
+  /* Steam: while you hold still the glass fogs over the picture; when the replay starts it wipes clear. Only drawn, never stored. */
+  Steam.fogLayer($('fog'), () => (S.auto && M.gate && !S.replaying) ? M.gate.progress(performance.now()) : 0);
+
+  /* Calibration: the person stands still, then moves like their exercise. Thresholds come from their own room and camera. */
+  function pct(a, q) { const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; }
+  function computeCalibration(still, move) {
+    if (still.length < 20 || move.length < 20) return null;
+    const stillT = 1.6 * pct(still, 0.9) + 0.3, mv = pct(move, 0.5);
+    if (!(mv >= 3 * stillT)) return null;   // movement not clearly bigger than stillness: do not guess
+    const moveT = Math.min(Math.max(1.6 * stillT, 0.35 * mv), 0.7 * mv);
+    return { stillT: Math.round(stillT * 100) / 100, moveT: Math.round(moveT * 100) / 100 };
+  }
+  const CAL = { ready: 3000, still: 4000, move: 5000 };
+  function calShow(big, small) { const el = $('calib'); el.hidden = !big; el.textContent = big || ''; if (small) { const sm = document.createElement('small'); sm.textContent = small; el.appendChild(sm); } }
+  function calibrate() {
+    if (S.calibrating || S.replaying || !video.srcObject || !video.videoWidth) { tell({ calib: { ok: false, msg: 'Not ready. Wait for the video, then try again.' } }); return; }
+    S.calibrating = true; const token = S.token, wasAuto = S.auto; stopSampler();
+    const c = document.createElement('canvas'); c.width = 48; c.height = 27;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    let prev = null, bucket = null; const still = [], move = [];
+    const timer = setInterval(() => {
+      if (!bucket || !video.videoWidth) return;
+      let d; try { ctx.drawImage(video, 0, 0, 48, 27); d = ctx.getImageData(0, 0, 48, 27).data; } catch (e) { return; }
+      const n = 48 * 27, luma = new Float32Array(n); let diff = 0;
+      for (let i = 0, j = 0; i < n; i++, j += 4) { luma[i] = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]; if (prev) diff += Math.abs(luma[i] - prev[i]); }
+      if (prev) bucket.push(diff / n); prev = luma;
+    }, 100);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const alive = () => S.token === token && S.pc;
+    (async () => {
+      let result = null, fail = 'Calibration stopped.';
+      try {
+        for (let t = Math.ceil(CAL.ready / 1000); t > 0 && alive(); t--) { calShow('Get in position', 'Starting in ' + t); await wait(Math.min(1000, CAL.ready)); }
+        if (alive()) { calShow('Stand still', 'Hold still. Measuring…'); bucket = still; prev = null; await wait(CAL.still); }
+        if (alive()) { calShow('Now move', 'Do your exercise as you normally would.'); bucket = move; prev = null; await wait(CAL.move); }
+        bucket = null;
+        if (alive()) { result = computeCalibration(still, move); fail = 'Could not tell standing still from moving. Move a bit more, keep the phone steady, and try again.'; }
+      } finally {
+        clearInterval(timer); calShow('');
+        S.calibrating = false;
+        if (S.token === token) {
+          if (result) { S.cal = result; SM.calibrated = true; }
+          if (wasAuto || S.auto) { if (S.auto) startSampler(); }
+          tell({ calib: result ? { ok: true, msg: 'Calibrated for your room. Auto replay will use these settings.' } : { ok: false, msg: fail } });
+        }
+      }
+    })();
+  }
+  window.__CAL = CAL; window.__computeCalibration = computeCalibration; window.__calibrate = calibrate;
+  window.__replay = R; window.__M = M; window.__makeGate = makeGate; window.__handleScore = handleScore;
+
+  /* Live numbers: resolution, frame rate, connection type, round trip and receive buffer. */
+  function startStats() {
+    clearInterval(S.statsTimer); S.prev = null;
+    S.statsTimer = setInterval(async () => {
+      const pc = S.pc; if (!pc) return;
+      let rep; try { rep = await pc.getStats(); } catch (e) { return; }
+      let inb = null, pair = null;
+      rep.forEach((r) => {
+        if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) inb = r;
+        if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') pair = r;
+      });
+      if (!inb) return;
+      const now = performance.now(), prev = S.prev;
+      let fps = null, buf = null;
+      if (prev) {
+        const dt = (now - prev.t) / 1000;
+        if (dt > 0) fps = Math.round((inb.framesDecoded - prev.frames) / dt);
+        const dn = inb.jitterBufferEmittedCount - prev.emitted;
+        if (dn > 0) buf = Math.round(((inb.jitterBufferDelay - prev.delay) / dn) * 1000);
+      }
+      S.prev = { t: now, frames: inb.framesDecoded, emitted: inb.jitterBufferEmittedCount || 0, delay: inb.jitterBufferDelay || 0 };
+      const parts = [];
+      if (inb.frameWidth) parts.push(inb.frameWidth + '×' + inb.frameHeight);
+      if (fps !== null) parts.push(fps + ' fps');
+      if (pair) {
+        const local = rep.get(pair.localCandidateId);
+        const kind = local ? local.candidateType : '';
+        parts.push(kind === 'host' ? 'Local network' : kind === 'relay' ? 'Relay' : 'Direct');
+        SM.connType = parts[parts.length - 1];
+        if (typeof pair.currentRoundTripTime === 'number') parts.push(Math.round(pair.currentRoundTripTime * 1000) + ' ms RTT');
+      }
+      if (buf !== null) parts.push(buf + ' ms buffer');
+      if (M.timer && M.score !== null) parts.push('motion ' + M.score.toFixed(1));   // for tuning Auto replay
+      $('stats').textContent = parts.join(' · ') || '—';
+    }, 1000);
+  }
+
+  function poke() {
+    $('hud').classList.remove('idle');
+    clearTimeout(S.idleTimer);
+    S.idleTimer = setTimeout(() => $('hud').classList.add('idle'), 4000);
+  }
+
+  function disconnect() {
+    send({ type: 'bye' });
+    setTimeout(newRoom, 150);
+  }
+
+  $('disc').addEventListener('click', disconnect);
+  ['pointermove', 'pointerdown', 'keydown'].forEach((t) => document.addEventListener(t, () => { if (!$('live').hidden) poke(); }, { passive: true }));
+  document.addEventListener('keydown', (e) => {
+    if ($('live').hidden) return;
+    const k = e.key;
+    if (k === 'Escape' || k === 'Backspace' || k === 'GoBack' || k === 'BrowserBack') { e.preventDefault(); disconnect(); }
+    else if (k === 'Enter') { /* the focused Disconnect button handles it */ }
+  });
+  video.addEventListener('loadedmetadata', () => { $('disc').focus({ preventScroll: true }); });
+  window.addEventListener('beforeunload', () => { reportSession(S.room); if (S.room) navigator.sendBeacon && navigator.sendBeacon('/api/rooms/' + S.room.code + '/send?role=tv&secret=' + S.room.secret, JSON.stringify({ type: 'bye' })); });
+
+  window.__tv = S;
+  newRoom();
+})();
+</script>
+</body>
+</html>

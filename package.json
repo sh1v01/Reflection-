@@ -1,0 +1,8 @@
+{
+  "name": "reflection-tv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your phone is the camera, your TV is the mirror.",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

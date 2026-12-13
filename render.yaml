@@ -1,0 +1,14 @@
+# One-click deploy on Render: New > Blueprint, pick this repository. Free plan, no build step, no dependencies.
+services:
+  - type: web
+    name: reflection-tv
+    runtime: node
+    plan: free
+    buildCommand: echo "nothing to build"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: ADMIN_KEY          # Render makes a random one; read it under Environment, use it on /admin.html
+        generateValue: true
