@@ -68,9 +68,9 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 .note.err { border-color: rgba(255,150,120, 0.6); color: #FFD9C7; }
 
 /* Live */
-.selfview { position: relative; background: #000; aspect-ratio: 3 / 4; max-height: 52vh; width: 100%; justify-self: center; border-radius: 1.75rem; overflow: hidden;
+.selfview { position: relative; background: #000; aspect-ratio: 3 / 4; max-height: 52vh; max-width: 100%; width: 100%; justify-self: center; border-radius: 1.75rem; overflow: hidden;
   border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 60px rgba(0, 4, 20, 0.6); transition: box-shadow 0.8s var(--ease); }
-#self { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+#self { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); display: block; }
 #self.rear { transform: none; }
 .selfview .marks { inset: 0.9rem; --s: 1.75rem; --w: 3px; }
 .badge { position: absolute; left: 1.4rem; top: 1.4rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.8rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 600;
@@ -127,6 +127,27 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 .selfview { border-radius: 12rem 12rem 1.75rem 1.75rem; }
 .selfview .badge { left: 50%; top: 1.5rem; translate: -50% 0; }
 .selfview .coach { z-index: 4; } .selfview .badge { z-index: 4; }
+
+/* Practice journal: the soul of the app is the person's own words about their own practice. */
+.hello { display: grid; gap: .35rem; }
+.hello h2 { margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.1; color: var(--frost); }
+.hello p { margin: 0; color: var(--mute); font-size: .95rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { min-height: 2.75rem; padding: .45rem 1rem; border-radius: 99px; border: 1px solid rgba(228,235,226,.22); background: rgba(228,235,226,.06); color: var(--frost); font: inherit; font-size: .95rem; cursor: pointer; transition: background-color .25s, border-color .25s, transform .2s; }
+.chip:active { transform: scale(.96); }
+.chip[aria-pressed="true"] { background: var(--ice); border-color: var(--ice); color: #2A1208; font-weight: 600; }
+.week { display: flex; gap: .5rem; align-items: center; }
+.week i { width: .85rem; height: .85rem; border-radius: 50%; background: rgba(228,235,226,.14); display: block; }
+.week i.on { background: var(--ice); box-shadow: 0 0 10px rgba(255,180,138,.55); }
+.week i.today { outline: 2px solid rgba(228,235,226,.45); outline-offset: 3px; }
+.week small { color: var(--mute); margin-left: .35rem; }
+.sess { padding: 1.1rem 1.2rem; border-radius: 1.5rem; background: rgba(228,235,226,.07); border: 1px solid rgba(228,235,226,.16); display: grid; gap: .45rem; }
+.sess b { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1.15rem; color: var(--frost); font-weight: 800; }
+.sess p { margin: 0; color: var(--mute); font-size: .95rem; }
+#noticed { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 1.1rem 1rem calc(1.1rem + env(safe-area-inset-bottom, 0px)); background: rgba(14,26,25,.96); border-top: 1px solid rgba(228,235,226,.18); border-radius: 1.75rem 1.75rem 0 0; display: grid; gap: .8rem; translate: 0 0; animation: rise .45s var(--ease) both; }
+#noticed[hidden] { display: none; }
+#noticed h3 { margin: 0; font-size: 1.05rem; color: var(--frost); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { #noticed { animation: none; } }
 </style>
 </head>
 <body class="aurora">
@@ -135,11 +156,24 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 
   <section id="stepStart" class="step" aria-labelledby="t1">
     <h1 id="t1">Your phone is the camera.</h1>
+
+    <div class="hello" id="hello">
+      <h2 id="helloH">Let's look at yourself.</h2>
+      <p id="helloP">Pick what you're working on. Afterwards you can write what you noticed, in your own words.</p>
+    </div>
+    <div class="chips" id="skillChips" role="group" aria-label="What are you practising?"></div>
+    <div class="week" id="week" hidden aria-label="Days you practised this week"></div>
+    <div class="sess" id="lastSess" hidden></div>
     <p class="lede" id="lede">Scan the code on your TV, or type it here.</p>
     <div id="codeEntry">
       <label>TV code
         <input id="codeInput" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" placeholder="ABC 123" aria-describedby="lede">
       </label>
+    </div>
+    <button class="go" id="scanBtn" type="button" hidden>Scan the TV code<small>Point the camera at the square code</small></button>
+    <div id="scanner" hidden style="display:none;position:fixed;inset:0;z-index:50;background:#000;grid-template-rows:1fr auto">
+      <video id="scanVideo" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+      <div style="padding:1rem;display:grid;gap:.6rem;text-align:center;background:#0E1A19;color:#E4EBE2"><span id="scanMsg">Point at the code on the TV</span><button class="go" id="scanClose" type="button">Cancel</button></div>
     </div>
     <div class="paired" id="paired" hidden><span>Pairing with TV</span><b id="pairedCode"></b></div>
     <p class="note err" id="error" role="alert" hidden></p>
@@ -151,10 +185,16 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     <div data-install hidden></div>
     <ul class="privacy">
       <li>Video goes straight from this phone to your TV. Nothing is saved or uploaded. If you turn on Replay mode, the TV holds the last few seconds in memory only.</li>
-      <li>The microphone is never used.</li>
+      <li>The microphone stays off unless you turn on Sound. Sound plays live on the TV and is never recorded or saved.</li>
       <li>You can disconnect at any time from here or from the TV.</li>
     </ul>
   </section>
+
+  <div id="noticed" hidden role="dialog" aria-label="What did you notice?">
+    <h3>What did you notice?</h3>
+    <div class="chips" id="noticeChips"></div>
+    <button class="chip" id="noticeSkip" type="button">Nothing this time</button>
+  </div>
 
   <section id="stepLive" class="step" aria-labelledby="t2" hidden>
     <h1 id="t2" class="lede" style="font-size:1rem;letter-spacing:0">Your TV is showing this camera.</h1>
@@ -167,8 +207,9 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     </div>
     <div class="controls">
       <button class="tog" id="tSwitch" type="button">Switch camera<small id="whichCam">Front</small></button>
-      <button class="tog" id="tRes" type="button">Quality<small id="resText">720p</small></button>
+      <button class="tog" id="tRes" type="button">Quality<small id="resText">1080p</small></button>
       <button class="tog" id="tMirror" type="button" aria-pressed="true">Mirror on TV<small id="mirrorText">On</small></button>
+      <button class="tog" id="tSound" type="button" aria-pressed="false">Sound to TV<small id="soundText">Off</small></button>
       <button class="tog" id="tFill" type="button" aria-pressed="false">Fill the TV<small id="fillText">Off</small></button>
       <button class="tog" id="tGuides" type="button" aria-pressed="false">Guide lines<small id="guidesText">Off</small></button>
       <button class="tog" id="tBuffer" type="button" aria-pressed="false">Replay mode<small id="bufferText">Off</small></button>
@@ -199,12 +240,12 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const QUALITY = [{ label: '720p', w: 1280, h: 720 }, { label: '1080p', w: 1920, h: 1080 }];
+  const QUALITY = [{ label: '720p', w: 1280, h: 720 }, { label: '1080p', w: 1920, h: 1080 }, { label: '4K', w: 3840, h: 2160 }];
   const rand = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/-/g, '');
   const sid = rand();                       // new on every page load
   let pid = rand();                         // stays the same if this tab is reloaded
   try { pid = sessionStorage.getItem('rfl_pid') || pid; sessionStorage.setItem('rfl_pid', pid); } catch (e) {}
-  const S = { code: '', stream: null, pc: null, es: null, queue: Promise.resolve(), pendingIce: [], facing: 'user', q: 0, mirror: true, fill: false, wake: null, ending: false,
+  const S = { code: '', stream: null, pc: null, es: null, queue: Promise.resolve(), pendingIce: [], facing: 'user', q: 1, mirror: true, fill: false, wake: null, ending: false,
     guides: false, buffer: false, speedIdx: 0, replaying: false, auto: false, sens: 1, coach: 'off', sets: 0 };
   /* Haptics: tiny, optional, only where the phone supports it. */
   const hap = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
@@ -236,6 +277,80 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     e.target.value = v.length > 3 ? v.slice(0, 3) + ' ' + v.slice(3) : v;
   });
 
+
+  // In-app QR scanner (Chrome on Android has BarcodeDetector); otherwise the person types the code.
+  (function () {
+    if (!('BarcodeDetector' in window)) return;
+    const btn = $('scanBtn'), box = $('scanner'), vid = $('scanVideo'); let st = null, run = false;
+    btn.hidden = false;
+    function stop() { run = false; box.hidden = true; box.style.display = "none"; if (st) st.getTracks().forEach((t) => t.stop()); st = null; vid.srcObject = null; }
+    function pick(text) {
+      let c = '';
+      try { c = normalise(new URL(text).searchParams.get('c')); } catch (e) {}
+      if (c.length !== 6) c = normalise(text);
+      return c.length === 6 ? c : '';
+    }
+    btn.addEventListener('click', async () => {
+      try {
+        const det = new BarcodeDetector({ formats: ['qr_code'] });
+        st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        vid.srcObject = st; await vid.play(); box.hidden = false; box.style.display = "grid"; run = true; $('scanMsg').textContent = 'Point at the code on the TV';
+        while (run) {
+          const found = await det.detect(vid).catch(() => []);
+          const c = found.length ? pick(found[0].rawValue) : '';
+          if (c) { stop(); $('codeInput').value = c.slice(0, 3) + ' ' + c.slice(3); say($('error'), ''); say($('info'), 'Code ' + c.slice(0, 3) + ' ' + c.slice(3) + ' read. Choose a camera.'); return; }
+          await new Promise((r) => setTimeout(r, 200));
+        }
+      } catch (e) { stop(); say($('error'), explain(e)); }
+    });
+    $('scanClose').addEventListener('click', stop);
+  })();
+
+
+  /* Practice journal. Lives only in this phone's browser storage; nothing is uploaded. */
+  const SKILLS = ['Boxing', 'Dance', 'Acting', 'Gym form', 'Yoga', 'Speaking', 'Football', 'Something else'];
+  const NOTICES = ['Better than I thought', 'Fix my posture', 'Fix my timing', 'Fix my balance', 'Keep this one'];
+  const J = { skill: '', notes: {}, t0: 0 };
+  function jload() { try { return JSON.parse(localStorage.getItem('reflectionJournal') || '[]'); } catch (e) { return []; } }
+  function jsave(list) { try { localStorage.setItem('reflectionJournal', JSON.stringify(list.slice(-80))); } catch (e) {} }
+  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function renderHello() {
+    const h = new Date().getHours(), list = jload();
+    $('helloH').textContent = h < 5 ? 'Late session. Let\u2019s look.' : h < 12 ? 'Good morning. Let\u2019s look at yourself.' : h < 17 ? 'Good afternoon. Show up for yourself.' : h < 21 ? 'Good evening. Let\u2019s work.' : 'Late session. Let\u2019s look.';
+    try { J.skill = J.skill || localStorage.getItem('reflectionSkill') || ''; } catch (e) {}
+    const box = $('skillChips'); box.innerHTML = '';
+    SKILLS.forEach((n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n; b.setAttribute('aria-pressed', String(J.skill === n));
+      b.addEventListener('click', () => { J.skill = J.skill === n ? '' : n; try { localStorage.setItem('reflectionSkill', J.skill); } catch (e) {} renderHello(); }); box.appendChild(b); });
+    const days = new Set(list.map((x) => x.day)), wk = $('week'); wk.innerHTML = '';
+    let n = 0;
+    for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const on = days.has(dayKey(d)); if (on) n++; const e = document.createElement('i'); if (on) e.className = 'on'; if (i === 0) e.classList.add('today'); wk.appendChild(e); }
+    const sm = document.createElement('small'); sm.textContent = n ? n + (n === 1 ? ' day' : ' days') + ' this week' : ''; wk.appendChild(sm);
+    wk.hidden = !list.length;
+    const last = list[list.length - 1], ls = $('lastSess');
+    if (last) {
+      const top = Object.entries(last.notes || {}).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+      ls.innerHTML = ''; const b = document.createElement('b'); b.textContent = 'Last time' + (last.skill ? ' · ' + last.skill : ''); ls.appendChild(b);
+      const p = document.createElement('p'); p.textContent = last.min + ' min, ' + last.sets + (last.sets === 1 ? ' set' : ' sets') + (top.length ? '. You noticed: ' + top.slice(0, 2).join(', ').toLowerCase() + '.' : '.'); ls.appendChild(p);
+      ls.hidden = false;
+    } else ls.hidden = true;
+  }
+  let noticeTimer = 0;
+  function askNotice() {
+    clearTimeout(noticeTimer);
+    const box = $('noticeChips'); box.innerHTML = '';
+    NOTICES.forEach((n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n;
+      b.addEventListener('click', () => { J.notes[n] = (J.notes[n] || 0) + 1; hap(HAP.replay); closeNotice(); }); box.appendChild(b); });
+    $('noticed').hidden = false; noticeTimer = setTimeout(closeNotice, 12000);
+  }
+  function closeNotice() { clearTimeout(noticeTimer); $('noticed').hidden = true; }
+  $('noticeSkip').addEventListener('click', closeNotice);
+  function journalEnd() {
+    const sec = J.t0 ? (Date.now() - J.t0) / 1000 : 0;
+    if (S.sets > 0 || sec > 90) { const list = jload(); list.push({ day: dayKey(new Date()), skill: J.skill, min: Math.max(1, Math.round(sec / 60)), sets: S.sets, notes: J.notes }); jsave(list); }
+    J.notes = {}; J.t0 = 0; closeNotice();
+  }
+  renderHello();
+
   function explain(e) {
     if (!window.isSecureContext) return 'The camera needs a secure page. Open this site over https.';
     switch (e && e.name) {
@@ -258,7 +373,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     const code = S.code;
     S.queue = S.queue.then(() => fetch('/api/rooms/' + code + '/send?role=phone&pid=' + pid, { method: 'POST', body: JSON.stringify(msg) })).catch(() => {});
   }
-  function sendCtl() { send({ type: 'ctl', mirror: S.mirror, fill: S.fill, guides: S.guides, buffer: S.buffer, speed: SPEEDS[S.speedIdx], auto: S.auto && S.buffer, sens: S.sens }); }
+  function sendCtl() { send({ type: 'ctl', mirror: S.mirror, fill: S.fill, guides: S.guides, buffer: S.buffer, speed: SPEEDS[S.speedIdx], auto: S.auto && S.buffer, sens: S.sens, sound: !!S.mic }); }
 
   function renderReview() {
     $('tBuffer').setAttribute('aria-pressed', String(S.buffer)); $('bufferText').textContent = S.buffer ? 'On' : 'Off';
@@ -285,7 +400,9 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   }
   function setReplaying(on) {
     if (on && !S.replaying) { S.sets++; $('sets').hidden = false; const n = $('setsN'); n.textContent = S.sets; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); hap(HAP.replay); }
+    const wasOn = S.replaying;
     S.replaying = on; if (on) say($('liveNote'), ''); renderReview();
+    if (wasOn && !on && S.sets > 0) setTimeout(askNotice, 600);
   }
 
   async function start(facing) {
@@ -311,7 +428,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     catch (e) { return say($('error'), explain(e)); }
 
     attachPreview();
-    view('live'); setBadge('wait', 'Connecting…');
+    view('live'); setBadge('wait', 'Connecting…'); J.t0 = Date.now();
     requestWake();
     openEvents();
   }
@@ -319,12 +436,14 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   function attachPreview() {
     const v = $('self');
     v.srcObject = S.stream;
+    const fit = () => { if (v.videoWidth && v.videoHeight) $('self').parentElement.style.aspectRatio = v.videoWidth + ' / ' + v.videoHeight; };
+    v.onloadedmetadata = fit; v.onresize = fit; fit();
     const track = S.stream.getVideoTracks()[0];
     const st = track.getSettings();
     if (st.facingMode) S.facing = st.facingMode;
     v.classList.toggle('rear', S.facing === 'environment');
     $('whichCam').textContent = S.facing === 'environment' ? 'Rear' : 'Front';
-    $('resText').textContent = QUALITY[S.q].label;
+    $('resText').textContent = st.height >= 2000 ? '4K' : st.height ? Math.round(st.height) + 'p' : QUALITY[S.q].label;
     try { track.contentHint = 'motion'; } catch (e) {}
     track.onended = () => { if (!S.ending) { setBadge('wait', 'Camera paused'); $('resume').hidden = false; say($('liveNote'), 'The camera stopped. This happens when the phone locks or another app takes the camera.'); } };
     $('resume').hidden = true; say($('liveNote'), '');
@@ -386,6 +505,8 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
       await pc.setRemoteDescription(sdp);
       const track = S.stream.getVideoTracks()[0];
       if (!pc.getSenders().some((s) => s.track)) pc.addTrack(track, S.stream);
+      const at = pc.getTransceivers().find((t) => t.receiver && t.receiver.track && t.receiver.track.kind === 'audio');
+      if (at) { try { at.direction = 'sendonly'; if (S.mic) await at.sender.replaceTrack(S.mic.getAudioTracks()[0]); } catch (e) {} }
       const ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
       send({ type: 'answer', sdp: pc.localDescription });
@@ -400,8 +521,8 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
       const sender = S.pc.getSenders().find((s) => s.track && s.track.kind === 'video');
       const p = sender.getParameters();
       if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-      p.encodings[0].maxBitrate = QUALITY[S.q].w >= 1920 ? 6000000 : 3000000;
-      p.degradationPreference = 'maintain-framerate';
+      p.encodings[0].maxBitrate = QUALITY[S.q].w >= 3840 ? 16000000 : QUALITY[S.q].w >= 1920 ? 8000000 : 4000000;
+      p.degradationPreference = 'balanced';
       await sender.setParameters(p);
     } catch (e) {}
   }
@@ -429,6 +550,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     if (S.es) { S.es.onerror = null; S.es.onmessage = null; S.es.close(); S.es = null; }
     if (S.pc) { S.pc.onconnectionstatechange = null; try { S.pc.close(); } catch (e) {} S.pc = null; }
     if (S.stream) { S.stream.getTracks().forEach((t) => { t.onended = null; t.stop(); }); S.stream = null; }
+    if (S.mic) { S.mic.getTracks().forEach((t) => t.stop()); S.mic = null; $('tSound').setAttribute('aria-pressed', 'false'); $('soundText').textContent = 'Off'; }
     $('self').srcObject = null;
     releaseWake();
     Object.assign(S, { mirror: true, fill: false, guides: false, buffer: false, speedIdx: 0, replaying: false, auto: false, sens: 1 });
@@ -441,7 +563,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   }
 
   function finish(message) {
-    teardown();
+    journalEnd(); teardown(); renderHello();
     S.code = '';
     view('start');
     $('codeEntry').hidden = false; $('paired').hidden = true;
@@ -453,7 +575,27 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   $('goFront').addEventListener('click', () => start('user'));
   $('goRear').addEventListener('click', () => start('environment'));
   $('tSwitch').addEventListener('click', async () => { S.facing = S.facing === 'user' ? 'environment' : 'user'; if (!(await swapStream())) S.facing = S.facing === 'user' ? 'environment' : 'user'; });
-  $('tRes').addEventListener('click', async () => { S.q = (S.q + 1) % QUALITY.length; if (!(await swapStream())) S.q = (S.q + 1) % QUALITY.length; });
+  $('tRes').addEventListener('click', async () => { const was = S.q; S.q = (S.q + 1) % QUALITY.length; if (!(await swapStream())) S.q = was; });
+
+  // Optional sound: the phone microphone goes live to the TV speakers only while this is on. Never recorded.
+  async function setSound(on) {
+    const t = S.pc && S.pc.getTransceivers().find((x) => x.receiver && x.receiver.track && x.receiver.track.kind === 'audio');
+    if (on) {
+      if (!t) return say($('liveNote'), 'Sound needs the TV to be connected first.');
+      try {
+        S.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+        await t.sender.replaceTrack(S.mic.getAudioTracks()[0]);
+      } catch (e) { S.mic = null; return say($('liveNote'), e && e.name === 'NotAllowedError' ? 'Microphone permission was blocked. Allow the microphone for this site, then try again.' : 'The microphone could not start.'); }
+      say($('liveNote'), 'Sound is on. If you hear echo, turn the TV volume down or use headphones.');
+    } else if (S.mic) {
+      S.mic.getTracks().forEach((x) => x.stop()); S.mic = null;
+      try { if (t) await t.sender.replaceTrack(null); } catch (e) {}
+      say($('liveNote'), '');
+    }
+    $('tSound').setAttribute('aria-pressed', String(!!S.mic)); $('soundText').textContent = S.mic ? 'On' : 'Off';
+    sendCtl();
+  }
+  $('tSound').addEventListener('click', () => setSound(!S.mic));
   $('tMirror').addEventListener('click', () => { S.mirror = !S.mirror; $('tMirror').setAttribute('aria-pressed', String(S.mirror)); $('mirrorText').textContent = S.mirror ? 'On' : 'Off'; sendCtl(); });
   $('tFill').addEventListener('click', () => { S.fill = !S.fill; $('tFill').setAttribute('aria-pressed', String(S.fill)); $('fillText').textContent = S.fill ? 'On' : 'Off'; sendCtl(); });
   $('tGuides').addEventListener('click', () => { S.guides = !S.guides; $('tGuides').setAttribute('aria-pressed', String(S.guides)); $('guidesText').textContent = S.guides ? 'On' : 'Off'; sendCtl(); });

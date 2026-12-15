@@ -143,6 +143,8 @@ ol b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-r
 
 <section id="live" hidden>
   <video id="video" autoplay playsinline muted></video>
+  <audio id="aud" autoplay></audio>
+  <button id="hear" type="button" hidden style="position:absolute;left:50%;top:6vmin;transform:translateX(-50%);z-index:5;pointer-events:auto;min-height:3.2rem;padding:.7rem 1.8rem;border-radius:99px;cursor:pointer;font:inherit;color:#2A1208;background:#FFB48A;border:0">Press OK or click to hear sound</button>
   <video id="replay" playsinline muted hidden></video>
   <canvas id="fog" class="fog" aria-hidden="true"></canvas>
   <div id="guides" hidden aria-hidden="true"></div>
@@ -277,6 +279,7 @@ ol b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-r
         if (typeof msg.mirror === 'boolean') S.mirror = msg.mirror;
         if (typeof msg.fill === 'boolean') S.fill = msg.fill;
         if (typeof msg.guides === 'boolean') S.guides = msg.guides;
+        if (typeof msg.sound === 'boolean') { S.sound = msg.sound; aud.muted = !S.sound; if (S.sound) playSound(); else hear.hidden = true; }
         if ([1, 0.5, 0.25].includes(msg.speed)) S.speed = msg.speed;
         if ([0, 1, 2].includes(msg.sens) && msg.sens !== S.sens) { S.sens = msg.sens; S.cal = null; if (S.auto) startSampler(); }
         if (msg.calibrate === true) calibrate();
@@ -304,8 +307,10 @@ ol b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-r
       pc = new RTCPeerConnection(cfg);
       S.pc = pc;
       pc.addTransceiver('video', { direction: 'recvonly' });
+      pc.addTransceiver('audio', { direction: 'recvonly' });
       pc.onicecandidate = (e) => { if (e.candidate) send({ type: 'ice', candidate: e.candidate }); };
       pc.ontrack = (e) => {
+        if (e.track.kind === 'audio') { aud.srcObject = new MediaStream([e.track]); aud.muted = !S.sound; if (S.sound) playSound(); return; }
         video.srcObject = e.streams[0] || new MediaStream([e.track]);
         try { e.receiver.jitterBufferTarget = 0; } catch (err) {}
         try { e.receiver.playoutDelayHint = 0; } catch (err) {}
@@ -351,6 +356,13 @@ ol b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-r
      Nothing is saved or uploaded. It is erased when replay mode is turned off or the phone disconnects. */
   const SEG_MS = 5000, MAX_SEGS = 3, MIN_REPLAY_MS = 1500, TARGET_REPLAY_MS = 8000;
   const R = { on: false, rec: null, segs: [], mime: '', timer: 0, after: null, urls: [] };
+  const aud = $('aud'), hear = $('hear');
+  function playSound() {
+    const p = aud.play(); if (!p || !p.catch) return;
+    p.then(() => { hear.hidden = true; }).catch(() => { hear.hidden = !S.sound; });
+  }
+  hear.addEventListener('click', () => { playSound(); });
+  document.addEventListener('keydown', () => { if (S.sound && aud.paused) playSound(); });
   const tell = (o) => send(Object.assign({ type: 'ctl' }, o));
   const SPEED_LABEL = { 1: '1×', 0.5: '½×', 0.25: '¼×' };
 
@@ -372,7 +384,8 @@ ol b { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-r
   }
   function segment() {
     if (!R.on) return;
-    const stream = video.srcObject; if (!stream) { R.on = false; return; }
+    const full = video.srcObject; if (!full) { R.on = false; return; }
+    const stream = new MediaStream(full.getVideoTracks());   // replay never records sound
     const chunks = [], t0 = performance.now();
     let rec;
     try { rec = new MediaRecorder(stream, { mimeType: R.mime, videoBitsPerSecond: 3000000 }); }

@@ -1,7 +1,7 @@
 /* Reflection service worker. It only speeds up and steadies the app shell (pages, styles, fonts, icons).
    It never touches /api (pairing, video signalling and feedback always go to the network) and never stores anything the camera sees.
    To ship a new version of the shell, change VERSION. */
-const VERSION = 'reflection-v2';
+const VERSION = 'reflection-v3';
 const SHELL = ['/', '/phone.html', '/tv.html', '/ui.css', '/steam.js', '/qr.js', '/fonts/bricolage-800.woff2', '/fonts/bricolage-600.woff2', '/icons/icon-192.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
