@@ -50,7 +50,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 8px 24px rgba(0, 4, 20, 0.35); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 .go small, .tog small { color: var(--mute); font-weight: 400; font-size: 0.8125rem; transition: color 0.3s var(--ease); }
 .go.primary { background: linear-gradient(160deg, #FFD6BC, var(--ice) 55%, #F28F5E); color: var(--ink); border-color: rgba(228,235,226, 0.7); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.01em;
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255,180,138, 0.3), 0 10px 40px rgba(255,150,100, 0.45); }
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255,180,138, 0.3), 0 6px 18px rgba(0,0,0,.28); }
 .go.primary small { color: rgba(42,18,8, 0.65); font-weight: 500; }
 .go[aria-pressed="true"] { border-color: rgba(255,180,138, 0.7); background: linear-gradient(145deg, rgba(255,180,138, 0.3), rgba(255,180,138, 0.08)); }
 .go[aria-pressed="true"] small { color: var(--ice); }
@@ -62,7 +62,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 
 .privacy { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; line-height: 1.45; }
 .privacy li { padding-left: 1.2rem; position: relative; }
-.privacy li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); }
+.privacy li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); box-shadow: none; }
 .note { margin: 0; padding: 0.8rem 1rem; font-size: 0.9375rem; line-height: 1.45; border-radius: 1.1rem; color: var(--frost);
   background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 .note.err { border-color: rgba(255,150,120, 0.6); color: #FFD9C7; }
@@ -75,8 +75,8 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 .selfview .marks { inset: 0.9rem; --s: 1.75rem; --w: 3px; }
 .badge { position: absolute; left: 1.4rem; top: 1.4rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.8rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 600;
   background: rgba(6, 11, 23, 0.55); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--frost); }
-.badge .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); box-shadow: 0 0 10px var(--live); animation: pulse 1.8s ease-in-out infinite; }
-.badge.wait .dot { background: var(--warm); box-shadow: 0 0 10px var(--warm); }
+.badge .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--live); box-shadow: none; animation: pulse 1.8s ease-in-out infinite; }
+.badge.wait .dot { background: var(--warm); box-shadow: none; }
 @keyframes pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
 .selfview.burst::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--live); animation: burst 1.1s var(--ease) forwards; pointer-events: none; }
 @keyframes burst { from { opacity: 0.9; transform: scale(0.94); } to { opacity: 0; transform: scale(1.05); } }
@@ -91,7 +91,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 @keyframes breathe { 50% { box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 90px rgba(255,180,138, 0.34); } }
 .coach { position: absolute; left: 1.4rem; right: 1.4rem; bottom: 1.4rem; padding: 0.65rem 1rem; border-radius: 1.1rem; font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; overflow: hidden;
   background: rgba(6, 11, 23, 0.55); border: 1px solid var(--glass-line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.coach i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--live); box-shadow: 0 0 10px var(--live); }
+.coach i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--live); box-shadow: none; }
 .selfview.still .coach i { animation: fill 2s linear forwards; }
 @keyframes fill { to { width: 100%; } }
 
@@ -101,7 +101,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 .tog::after { content: ""; position: absolute; right: 0.9rem; top: 50%; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem; border-radius: 50%; background: rgba(228,235,226, 0.2); transition: background-color 0.3s, box-shadow 0.3s; }
 .tog[aria-pressed="true"] { border-color: rgba(143,227,196, 0.5); }
-.tog[aria-pressed="true"]::after { background: var(--live); box-shadow: 0 0 12px var(--live); }
+.tog[aria-pressed="true"]::after { background: var(--live); box-shadow: none; }
 .tog[aria-pressed="true"] small { color: var(--live); }
 
 /* Review: Replay is the one big light */
@@ -138,7 +138,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 .chip[aria-pressed="true"] { background: var(--ice); border-color: var(--ice); color: #2A1208; font-weight: 600; }
 .week { display: flex; gap: .5rem; align-items: center; }
 .week i { width: .85rem; height: .85rem; border-radius: 50%; background: rgba(228,235,226,.14); display: block; }
-.week i.on { background: var(--ice); box-shadow: 0 0 10px rgba(255,180,138,.55); }
+.week i.on { background: var(--ice); box-shadow: none; }
 .week i.today { outline: 2px solid rgba(228,235,226,.45); outline-offset: 3px; }
 .week small { color: var(--mute); margin-left: .35rem; }
 .sess { padding: 1.1rem 1.2rem; border-radius: 1.5rem; background: rgba(228,235,226,.07); border: 1px solid rgba(228,235,226,.16); display: grid; gap: .45rem; }
@@ -148,6 +148,13 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
 #noticed[hidden] { display: none; }
 #noticed h3 { margin: 0; font-size: 1.05rem; color: var(--frost); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { #noticed { animation: none; } }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.focus { margin: 0; text-align: center; color: var(--mute); font-size: .95rem; }
+.quick { grid-template-columns: 2fr 1fr !important; }
+#noticeLine { width: 100%; min-height: 3.25rem; padding: .5rem 1rem; border-radius: 1rem; border: 1px solid rgba(228,235,226,.22); background: rgba(228,235,226,.06); color: var(--frost); font: inherit; font-size: 1rem; }
+#noticeLine::placeholder { color: var(--mute); }
+.disc { color: var(--mute); background: transparent; border: 1px solid rgba(228,235,226,.18); }
+.priv { text-align: center; }
 </style>
 </head>
 <body class="aurora">
@@ -158,8 +165,8 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     <h1 id="t1">Your phone is the camera.</h1>
 
     <div class="hello" id="hello">
-      <h2 id="helloH">Let's look at yourself.</h2>
-      <p id="helloP">Pick what you're working on. Afterwards you can write what you noticed, in your own words.</p>
+      <h2 id="helloH">What are you working on?</h2>
+      <p id="helloP">Reflection sets itself up around it.</p>
     </div>
     <div class="chips" id="skillChips" role="group" aria-label="What are you practising?"></div>
     <div class="week" id="week" hidden aria-label="Days you practised this week"></div>
@@ -183,21 +190,18 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
       <button class="go" id="goRear" type="button">Rear camera<small>Sharper, wider</small></button>
     </div>
     <div data-install hidden></div>
-    <ul class="privacy">
-      <li>Video goes straight from this phone to your TV. Nothing is saved or uploaded. If you turn on Replay mode, the TV holds the last few seconds in memory only.</li>
-      <li>The microphone stays off unless you turn on Sound. Sound plays live on the TV and is never recorded or saved.</li>
-      <li>You can disconnect at any time from here or from the TV.</li>
-    </ul>
+    <p class="note info priv">Private. The picture goes only to your TV and is never saved.</p>
   </section>
 
   <div id="noticed" hidden role="dialog" aria-label="What did you notice?">
     <h3>What did you notice?</h3>
     <div class="chips" id="noticeChips"></div>
-    <button class="chip" id="noticeSkip" type="button">Nothing this time</button>
+    <input id="noticeLine" type="text" maxlength="120" autocomplete="off" placeholder="One line, if you like">
+    <div class="choices"><button class="go primary" id="noticeSave" type="button">Save</button><button class="go" id="noticeSkip" type="button">Not now</button></div>
   </div>
 
   <section id="stepLive" class="step" aria-labelledby="t2" hidden>
-    <h1 id="t2" class="lede" style="font-size:1rem;letter-spacing:0">Your TV is showing this camera.</h1>
+    <h1 id="t2" class="vh">Live on your TV</h1>
     <div class="selfview">
       <video id="self" autoplay playsinline muted></video>
       <canvas id="fogSelf" class="fog" aria-hidden="true"></canvas>
@@ -205,6 +209,12 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
       <span class="badge wait" id="badge"><span class="dot" aria-hidden="true"></span><span id="badgeText">Connecting…</span></span>
       <div class="coach" id="coach" hidden><span id="coachText">Ready. Start your set.</span><i aria-hidden="true"></i></div>
     </div>
+    <p class="focus" id="focusLine" hidden></p>
+    <div class="choices quick">
+      <button class="go primary" id="lookBack" type="button">Look back<small>Replay the last few seconds</small></button>
+      <button class="go" id="moreBtn" type="button" aria-expanded="false" aria-controls="more">More</button>
+    </div>
+    <div id="more" class="step" hidden>
     <div class="controls">
       <button class="tog" id="tSwitch" type="button">Switch camera<small id="whichCam">Front</small></button>
       <button class="tog" id="tRes" type="button">Quality<small id="resText">1080p</small></button>
@@ -229,8 +239,9 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
       </div>
       <p class="note info" id="autoNote" hidden>Do your set, then hold still for 2 seconds. The TV replays it by itself. Keep the phone steady on a stand.</p>
     </div>
+    <p class="sets" id="sets" hidden>Looked back <b id="setsN">0</b></p>
+    </div>
     <p class="note info" id="liveNote" hidden></p>
-    <p class="sets" id="sets" hidden>Sets reviewed this session: <b id="setsN">0</b></p>
     <button class="go" id="resume" type="button" hidden>Resume camera</button>
     <button class="disc" id="disc" type="button">Disconnect</button>
   </section>
@@ -310,13 +321,31 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   /* Practice journal. Lives only in this phone's browser storage; nothing is uploaded. */
   const SKILLS = ['Boxing', 'Dance', 'Acting', 'Gym form', 'Yoga', 'Speaking', 'Football', 'Something else'];
   const NOTICES = ['Better than I thought', 'Fix my posture', 'Fix my timing', 'Fix my balance', 'Keep this one'];
-  const J = { skill: '', notes: {}, t0: 0 };
+  const J = { skill: '', notes: {}, line: '', t0: 0, after: null, picked: new Set() };
+  /* Practice categories lightly shape the setup. Nothing here is locked; every control stays one tap away under More. */
+  const DEFAULTS = {
+    'Boxing':   { buffer: 1, auto: 1, guides: 0, mirror: 1, focus: 'Stance and guard' },
+    'Dance':    { buffer: 1, auto: 1, guides: 0, mirror: 1, focus: 'Line and timing' },
+    'Gym form': { buffer: 1, auto: 0, guides: 1, mirror: 0, focus: 'Back angle and depth. Film from the side.' },
+    'Yoga':     { buffer: 1, auto: 1, guides: 1, mirror: 1, focus: 'Alignment and breath' },
+    'Acting':   { buffer: 1, auto: 0, guides: 0, mirror: 1, focus: 'Face and presence' },
+    'Speaking': { buffer: 1, auto: 0, guides: 0, mirror: 1, focus: 'Posture and expression' },
+    'Football': { buffer: 1, auto: 1, guides: 0, mirror: 0, focus: 'Technique. Use the rear camera.' }
+  };
+  function applyDefaults() {
+    const d = DEFAULTS[J.skill]; const f = $('focusLine');
+    if (!d) { f.hidden = true; return; }
+    S.buffer = !!d.buffer; S.auto = !!d.auto; S.guides = !!d.guides; S.mirror = !!d.mirror;
+    $('guidesText').textContent = S.guides ? 'On' : 'Off'; $('tGuides').setAttribute('aria-pressed', String(S.guides));
+    $('mirrorText').textContent = S.mirror ? 'On' : 'Off'; $('tMirror').setAttribute('aria-pressed', String(S.mirror));
+    f.textContent = J.skill + '. ' + d.focus; f.hidden = false;
+    renderReview(); sendCtl();
+  }
   function jload() { try { return JSON.parse(localStorage.getItem('reflectionJournal') || '[]'); } catch (e) { return []; } }
   function jsave(list) { try { localStorage.setItem('reflectionJournal', JSON.stringify(list.slice(-80))); } catch (e) {} }
   function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
   function renderHello() {
-    const h = new Date().getHours(), list = jload();
-    $('helloH').textContent = h < 5 ? 'Late session. Let\u2019s look.' : h < 12 ? 'Good morning. Let\u2019s look at yourself.' : h < 17 ? 'Good afternoon. Show up for yourself.' : h < 21 ? 'Good evening. Let\u2019s work.' : 'Late session. Let\u2019s look.';
+    const list = jload();
     try { J.skill = J.skill || localStorage.getItem('reflectionSkill') || ''; } catch (e) {}
     const box = $('skillChips'); box.innerHTML = '';
     SKILLS.forEach((n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n; b.setAttribute('aria-pressed', String(J.skill === n));
@@ -330,24 +359,28 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     if (last) {
       const top = Object.entries(last.notes || {}).sort((a, b) => b[1] - a[1]).map((x) => x[0]);
       ls.innerHTML = ''; const b = document.createElement('b'); b.textContent = 'Last time' + (last.skill ? ' · ' + last.skill : ''); ls.appendChild(b);
-      const p = document.createElement('p'); p.textContent = last.min + ' min, ' + last.sets + (last.sets === 1 ? ' set' : ' sets') + (top.length ? '. You noticed: ' + top.slice(0, 2).join(', ').toLowerCase() + '.' : '.'); ls.appendChild(p);
+      const p = document.createElement('p'); p.textContent = last.min + ' min, ' + last.sets + (last.sets === 1 ? ' set' : ' sets') + (top.length ? '. You noticed: ' + top.slice(0, 2).join(', ').toLowerCase() + '.' : '.');
+      if (last.line) p.textContent += ' \u201c' + last.line + '\u201d'; ls.appendChild(p);
       ls.hidden = false;
     } else ls.hidden = true;
   }
-  let noticeTimer = 0;
-  function askNotice() {
-    clearTimeout(noticeTimer);
+  function openNotice(after) {
+    J.after = after; J.picked = new Set(); $('noticeLine').value = '';
     const box = $('noticeChips'); box.innerHTML = '';
-    NOTICES.forEach((n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n;
-      b.addEventListener('click', () => { J.notes[n] = (J.notes[n] || 0) + 1; hap(HAP.replay); closeNotice(); }); box.appendChild(b); });
-    $('noticed').hidden = false; noticeTimer = setTimeout(closeNotice, 12000);
+    NOTICES.forEach((n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = n; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { if (J.picked.has(n)) J.picked.delete(n); else J.picked.add(n); b.setAttribute('aria-pressed', String(J.picked.has(n))); }); box.appendChild(b); });
+    $('noticed').hidden = false;
   }
-  function closeNotice() { clearTimeout(noticeTimer); $('noticed').hidden = true; }
-  $('noticeSkip').addEventListener('click', closeNotice);
+  function closeNotice(save) {
+    if (save) { J.picked.forEach((n) => { J.notes[n] = (J.notes[n] || 0) + 1; }); J.line = $('noticeLine').value.trim().slice(0, 120); }
+    $('noticed').hidden = true; const f = J.after; J.after = null; if (f) f();
+  }
+  $('noticeSkip').addEventListener('click', () => closeNotice(false));
+  $('noticeSave').addEventListener('click', () => closeNotice(true));
   function journalEnd() {
     const sec = J.t0 ? (Date.now() - J.t0) / 1000 : 0;
-    if (S.sets > 0 || sec > 90) { const list = jload(); list.push({ day: dayKey(new Date()), skill: J.skill, min: Math.max(1, Math.round(sec / 60)), sets: S.sets, notes: J.notes }); jsave(list); }
-    J.notes = {}; J.t0 = 0; closeNotice();
+    if (S.sets > 0 || sec > 90) { const list = jload(); list.push({ day: dayKey(new Date()), skill: J.skill, min: Math.max(1, Math.round(sec / 60)), sets: S.sets, notes: J.notes, line: J.line }); jsave(list); }
+    J.notes = {}; J.line = ''; J.t0 = 0; J.applied = false; $('noticed').hidden = true;
   }
   renderHello();
 
@@ -384,6 +417,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     $('bAuto').setAttribute('aria-pressed', String(S.auto)); $('autoText').textContent = S.auto ? 'On' : 'Off';
     $('sensText').textContent = SENS_LABEL[S.sens];
     $('autoNote').hidden = !S.auto;
+    $('lookBack').innerHTML = S.replaying ? 'Back to live<small>Replay is playing on the TV</small>' : 'Look back<small>' + (S.buffer ? 'Replay the last few seconds' : 'Starts keeping the last few seconds') + '</small>';
     renderCoach();
   }
   const COACH = { idle: 'Ready. Start your set.', moving: 'Moving. Nice.', still: 'Hold still…' };
@@ -402,7 +436,6 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
     if (on && !S.replaying) { S.sets++; $('sets').hidden = false; const n = $('setsN'); n.textContent = S.sets; n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); hap(HAP.replay); }
     const wasOn = S.replaying;
     S.replaying = on; if (on) say($('liveNote'), ''); renderReview();
-    if (wasOn && !on && S.sets > 0) setTimeout(askNotice, 600);
   }
 
   async function start(facing) {
@@ -495,7 +528,7 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
       pc.onconnectionstatechange = () => {
         if (pc !== S.pc) return;
         const st = pc.connectionState;
-        if (st === 'connected') { setBadge('live', 'Live on TV'); sendCtl(); tune(); const sv = $('stepLive').querySelector('.selfview'); sv.classList.remove('burst'); void sv.offsetWidth; sv.classList.add('burst'); hap(HAP.connected); }
+        if (st === 'connected') { setBadge('live', 'Live on TV'); sendCtl(); tune(); if (!J.applied) { J.applied = true; applyDefaults(); } const sv = $('stepLive').querySelector('.selfview'); sv.classList.remove('burst'); void sv.offsetWidth; sv.classList.add('burst'); hap(HAP.connected); }
         else if (st === 'connecting') setBadge('wait', 'Connecting…');
         else if (st === 'disconnected' || st === 'failed') setBadge('wait', 'Reconnecting…');
       };
@@ -606,7 +639,13 @@ label { display: grid; gap: 0.5rem; color: var(--mute); font-size: 0.875rem; }
   $('bSpeed').addEventListener('click', () => { S.speedIdx = (S.speedIdx + 1) % SPEEDS.length; renderReview(); sendCtl(); });
   $('bReplay').addEventListener('click', () => { if (S.replaying) send({ type: 'ctl', replay: false }); else { say($('liveNote'), ''); send({ type: 'ctl', replay: SPEEDS[S.speedIdx] }); } });
   $('resume').addEventListener('click', () => swapStream());
-  $('disc').addEventListener('click', () => { send({ type: 'bye' }); setTimeout(() => finish('Disconnected.'), 100); });
+  const doDisc = () => { send({ type: 'bye' }); setTimeout(() => finish('Session ended.'), 100); };
+  $('disc').addEventListener('click', () => { if (S.sets > 0 || (J.t0 && Date.now() - J.t0 > 60000)) openNotice(doDisc); else doDisc(); });
+  $('lookBack').addEventListener('click', () => {
+    if (!S.buffer) { S.buffer = true; renderReview(); sendCtl(); say($('liveNote'), 'Practise for a few seconds, then tap Look back.'); return; }
+    $('bReplay').click();
+  });
+  $('moreBtn').addEventListener('click', () => { const open = $('more').hidden; $('more').hidden = !open; $('moreBtn').setAttribute('aria-expanded', String(open)); $('moreBtn').textContent = open ? 'Less' : 'More'; });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && S.stream) {
       requestWake();

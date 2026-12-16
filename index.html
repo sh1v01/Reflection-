@@ -14,51 +14,52 @@
 <link rel="stylesheet" href="/ui.css">
 <title>Reflection</title>
 <style>
-/* Landing: one headline over the aurora, three slabs of glass. The first is lit, because it is the first step. */
+/* Landing: a quiet instrument. Three answers in seconds: what it is, that it is private, what to do. */
 * { box-sizing: border-box; }
 html, body { min-height: 100%; margin: 0; }
 body { background-attachment: fixed; color: var(--frost); font-family: var(--font); padding: max(28px, env(safe-area-inset-top)) 22px max(32px, env(safe-area-inset-bottom)); display: grid; align-items: center; min-height: 100vh; }
-:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; }
-main { width: min(100%, 44rem); margin: 0 auto; display: grid; gap: 2rem; }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 4px; }
+main { width: min(100%, 40rem); margin: 0 auto; display: grid; gap: 1.75rem; }
 .brand { display: flex; align-items: center; gap: 0.75rem; }
-h1 { margin: 0; font-weight: 800; font-size: clamp(3.2rem, 15vw, 7.5rem); line-height: 0.94; letter-spacing: -0.05em; text-wrap: balance;
-  background: linear-gradient(180deg, #fff 35%, #FFD6BC); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.lede { margin: 0; max-width: 32rem; color: var(--mute); font-size: 1.125rem; line-height: 1.55; }
-nav { display: grid; gap: 0.875rem; }
-nav a { display: grid; gap: 0.25rem; padding: 1.25rem 1.6rem; border-radius: 1.75rem; color: var(--frost); text-decoration: none; font-weight: 700; font-size: clamp(1.4rem, 5.5vw, 1.9rem); letter-spacing: -0.025em; line-height: 1.1;
-  background: var(--glass); border: 1px solid var(--glass-line); box-shadow: inset 0 1px 0 var(--glass-hi), 0 14px 40px rgba(0, 4, 20, 0.45); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
-  transition: transform 0.5s var(--spring), border-color 0.3s; }
-nav a:first-child { color: var(--ink); background: linear-gradient(160deg, #FFD6BC, var(--ice) 55%, #F28F5E); border-color: rgba(228,235,226, 0.7); box-shadow: inset 0 1px 0 #fff, 0 12px 50px rgba(255,150,100, 0.45); }
-nav a:hover, nav a:focus-visible { transform: translateY(-3px); border-color: rgba(255,180,138, 0.7); }
-nav a:active { transform: scale(0.98); transition-duration: 0.09s; }
+h1 { margin: 0; font-weight: 800; font-size: clamp(2.4rem, 10vw, 4.6rem); line-height: 1; letter-spacing: -0.04em; text-wrap: balance; color: var(--frost); }
+.lede { margin: 0; max-width: 30rem; color: var(--mute); font-size: 1.125rem; line-height: 1.55; }
+.private { margin: 0; color: var(--frost); font-size: 1rem; line-height: 1.5; padding-left: 1rem; border-left: 2px solid rgba(255,180,138,.55); max-width: 30rem; }
+nav { display: grid; gap: 0.75rem; }
+nav a { display: grid; gap: 0.25rem; padding: 1.15rem 1.4rem; border-radius: 1.5rem; color: var(--frost); text-decoration: none; font-weight: 700; font-size: 1.25rem; letter-spacing: -0.015em; line-height: 1.15;
+  background: rgba(228,235,226,.06); border: 1px solid rgba(228,235,226,.16); transition: border-color .4s, background-color .4s; }
+nav a.main { color: var(--ink); background: var(--ice); border-color: var(--ice); }
+nav a:hover, nav a:focus-visible { border-color: rgba(255,180,138,.7); }
 nav small { font-weight: 400; font-size: 0.9375rem; letter-spacing: 0; color: var(--mute); }
-nav a:first-child small { color: rgba(42,18,8, 0.68); }
-.foot { margin: 0; color: var(--mute); font-size: 0.875rem; }
-.foot a { color: var(--frost); }
+nav a.main small { color: rgba(42,18,8,.72); }
+.back { margin: 0; color: var(--mute); font-size: .95rem; min-height: 1.4em; }
+.foot { margin: 0; color: var(--mute); font-size: 0.875rem; display: flex; gap: 1.25rem; flex-wrap: wrap; }
+.foot a { color: var(--mute); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { nav a { background: var(--glass-solid); } nav a:first-child { background: linear-gradient(160deg, #FFD6BC, var(--ice) 55%, #F28F5E); } }
 </style>
 </head>
 <body class="aurora">
 <main>
   <div class="brand"><div class="mark" aria-hidden="true"></div><span class="wordmark">Reflection</span></div>
-  <h1>See yourself on the big screen.</h1>
-  <p class="lede">Use your phone as the camera and your TV as the mirror. Watch your practice live, then replay what you just did.</p>
+  <h1>See your practice clearly.</h1>
+  <p class="lede">Your phone is the camera. Your TV is the mirror. Practise, look back at the last few seconds, and notice what is true.</p>
+  <p class="private">Private. Nothing is recorded, uploaded or shared.</p>
   <nav aria-label="Start">
-    <a href="/tv.html">Open on the TV<small>Shows a code and QR for your phone</small></a>
-    <a href="/phone.html">Open on the phone<small>Scan the TV code, or type it in</small></a>
-    <a href="/mirror.html">Test your camera<small>A mirror on this device only. No TV needed.</small></a>
+    <a class="main" id="goTv" href="/tv.html">Start on this screen<small>Use this TV or computer as the mirror</small></a>
+    <a id="goPhone" href="/phone.html">Use as camera<small>Use this phone as the camera</small></a>
   </nav>
+  <p class="back" id="back"></p>
   <div data-install hidden></div>
-  <p class="foot">Nothing is saved or uploaded. The microphone stays off unless you turn on Sound, and sound is never recorded. <a href="/guide.html">Read the guide</a></p>
+  <p class="foot"><a href="/mirror.html">Try the camera on this device</a><a href="/guide.html">How it works</a></p>
 </main>
-<script src="/steam.js"></script>
 <script>
-  /* First visit in this tab: the page is fogged glass. Wipe it to enter. */
+  /* Continuity without an account: the phone remembers its last session; nothing leaves the device. */
   (function () {
-    var seen = false; try { seen = sessionStorage.getItem('steamSeen') === '1' || (matchMedia('(display-mode: standalone)').matches && localStorage.getItem('steamSeenEver') === '1'); } catch (e) {}
-    if (seen || /skip/.test(location.search)) return;
-    Steam.intro({ text: 'Reflection', hint: 'Wipe the glass to begin', hide: [document.querySelector('main')] });
+    var phone = matchMedia('(max-width: 700px)').matches || /Android.+Mobile|iPhone/.test(navigator.userAgent);
+    if (phone) { var a = document.getElementById('goPhone'), b = document.getElementById('goTv'); a.className = 'main'; b.className = ''; a.parentNode.insertBefore(a, b); }
+    try {
+      var j = JSON.parse(localStorage.getItem('reflectionJournal') || '[]'), l = j[j.length - 1];
+      if (l) document.getElementById('back').textContent = 'Last time' + (l.skill ? ': ' + l.skill : '') + ', ' + l.min + ' min.';
+    } catch (e) {}
   })();
 </script>
 </body>

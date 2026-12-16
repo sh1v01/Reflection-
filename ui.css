@@ -58,7 +58,7 @@ h1 { font-weight: 800; letter-spacing: -0.04em; }
 /* One-tap install button / iPhone hint (see pwa.js) */
 [data-install] { margin: 0; }
 .install-btn { width: 100%; display: flex; align-items: center; gap: 0.9rem; text-align: left; padding: 0.95rem 1.2rem; border-radius: 99px; color: var(--frost); font: inherit; cursor: pointer;
-  background: var(--glass); border: 1px solid rgba(255, 180, 138, 0.55); box-shadow: inset 0 1px 0 var(--glass-hi), 0 10px 30px rgba(255, 150, 100, 0.14); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  background: var(--glass); border: 1px solid rgba(255, 180, 138, 0.55); box-shadow: inset 0 1px 0 var(--glass-hi), 0 6px 18px rgba(0,0,0,.25); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   transition: transform 0.4s var(--spring), border-color 0.3s; }
 .install-btn:hover, .install-btn:focus-visible { border-color: var(--ice); }
 .install-btn:active { transform: scale(0.98); }
